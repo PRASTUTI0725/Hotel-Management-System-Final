@@ -10,7 +10,7 @@
                 <h3 class="mb-0">Book a Room</h3>
             </div>
             <div class="card-body">
-                <form method="POST" id="bookingForm">
+                <form method="POST" id="bookingForm" novalidate>
                     <div class="mb-3">
                         <label for="name" class="form-label">Full Name</label>
                         <input type="text" class="form-control" id="name" name="name" placeholder="Enter your full name" required>
@@ -19,13 +19,14 @@
                     
                     <div class="mb-3">
                         <label for="phone" class="form-label">Phone Number</label>
-                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="Enter your phone number" required>
+                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="Enter your 10-digit phone number" required maxlength="10">
                         <div class="invalid-feedback" id="phoneError"></div>
                     </div>
                     
                     <div class="mb-3">
                         <label for="email" class="form-label">Email Address</label>
                         <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email address">
+                        <div class="invalid-feedback" id="emailError"></div>
                         <small class="form-text text-muted">We'll send your booking confirmation to this email</small>
                     </div>
                     
@@ -37,21 +38,44 @@
                             <option value="{{ room_type.type }}">{{ room_type.type }} - ₹{{ room_type.rate }}/night - {{ room_type.description }}</option>
                             {% endfor %}
                         </select>
+                        <div class="invalid-feedback">Please select a room type</div>
                     </div>
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="check_in_date" class="form-label">Check-in Date</label>
-                            <input type="date" class="form-control" id="check_in_date" name="check_in_date" required min="{{ today }}">
+                            <input type="date" class="form-control" id="check_in_date" name="check_in_date" required>
+                            <div class="invalid-feedback" id="checkInError"></div>
                         </div>
                         
                         <div class="col-md-6 mb-3">
                             <label for="check_out_date" class="form-label">Check-out Date</label>
                             <input type="date" class="form-control" id="check_out_date" name="check_out_date" required>
+                            <div class="invalid-feedback" id="checkOutError"></div>
                         </div>
                     </div>
                     
-                    <div class="d-grid gap-2">
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle me-2"></i>Room Availability</h5>
+                        <div class="row text-center">
+                            {% for room_type in room_types %}
+                            <div class="col-md-4 mb-2">
+                                <div class="card">
+                                    <div class="card-body py-2">
+                                        <h6 class="mb-1">{{ room_type.type }}</h6>
+                                        {% if room_type.available_rooms > 0 %}
+                                            <span class="badge bg-success">Available: {{ room_type.available_rooms }}/{{ room_type.total_rooms }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">No rooms available</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
                         <button type="submit" class="btn btn-primary btn-lg">Book Room</button>
                     </div>
                 </form>
@@ -62,54 +86,21 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/validation.js') }}"></script>
 <script>
     // Set minimum date for check-in to today
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('check_in_date').setAttribute('min', today);
     
-    // Set minimum date for check-out to check-in date + 1 day
-    document.getElementById('check_in_date').addEventListener('change', function() {
-        const checkInDate = new Date(this.value);
-        checkInDate.setDate(checkInDate.getDate() + 1);
-        const minCheckOut = checkInDate.toISOString().split('T')[0];
-        document.getElementById('check_out_date').setAttribute('min', minCheckOut);
-        
-        // If current check-out date is before new minimum, update it
-        const checkOutInput = document.getElementById('check_out_date');
-        if (checkOutInput.value && checkOutInput.value < minCheckOut) {
-            checkOutInput.value = minCheckOut;
-        }
-    });
-    
-    // Form validation
-    document.getElementById('bookingForm').addEventListener('submit', function(event) {
-        let isValid = true;
-        
-        // Validate name (no numbers allowed)
-        const nameInput = document.getElementById('name');
-        const nameError = document.getElementById('nameError');
-        if (/\d/.test(nameInput.value)) {
-            nameInput.classList.add('is-invalid');
-            nameError.textContent = 'Name should not contain numbers';
-            isValid = false;
-        } else {
-            nameInput.classList.remove('is-invalid');
-        }
-        
-        // Validate phone (only digits allowed)
-        const phoneInput = document.getElementById('phone');
-        const phoneError = document.getElementById('phoneError');
-        if (!/^\d+$/.test(phoneInput.value)) {
-            phoneInput.classList.add('is-invalid');
-            phoneError.textContent = 'Phone number should only contain digits';
-            isValid = false;
-        } else {
-            phoneInput.classList.remove('is-invalid');
-        }
-        
-        // Prevent form submission if validation fails
-        if (!isValid) {
-            event.preventDefault();
+    // Add current year to the form title
+    document.addEventListener('DOMContentLoaded', function() {
+        // Room availability counter update
+        const roomTypeSelect = document.getElementById('room_type');
+        if (roomTypeSelect) {
+            roomTypeSelect.addEventListener('change', function() {
+                // You could add an AJAX call here to check real-time availability
+                console.log("Selected room type: " + this.value);
+            });
         }
     });
 </script>

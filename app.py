@@ -217,23 +217,68 @@ def home():
 
 @app.route('/book_room', methods=['GET', 'POST'])
 def book_room():
+    # Get all room types
     room_types = RoomType.query.all()
+    
+    # Get actual available room counts
+    for room_type in room_types:
+        available_count = Room.query.filter_by(room_type_id=room_type.id, is_booked=False).count()
+        room_type.available_rooms = available_count
     
     if request.method == 'POST':
         name = request.form.get('name')
         phone = request.form.get('phone')
-        email = request.form.get('email')  # New field
+        email = request.form.get('email')
         room_type = request.form.get('room_type')
         check_in_date = request.form.get('check_in_date')
         check_out_date = request.form.get('check_out_date')
         
-        # Validate input
-        if not all([name, phone, room_type, check_in_date, check_out_date]):
-            flash('All fields are required!', 'danger')
+        # Server-side validation
+        errors = {}
+        
+        # Validate name
+        if not name or len(name.strip()) < 3:
+            errors['name'] = 'Name is required and should be at least 3 characters'
+        elif any(char.isdigit() for char in name):
+            errors['name'] = 'Name should not contain numbers'
+            
+        # Validate phone
+        if not phone:
+            errors['phone'] = 'Phone number is required'
+        elif not phone.isdigit():
+            errors['phone'] = 'Phone number should only contain digits'
+        elif len(phone) != 10:
+            errors['phone'] = 'Phone number should be 10 digits'
+            
+        # Validate email if provided
+        if email and '@' not in email:
+            errors['email'] = 'Invalid email format'
+            
+        # Validate room type
+        if not room_type:
+            errors['room_type'] = 'Room type is required'
+            
+        # Validate dates
+        if not check_in_date:
+            errors['check_in_date'] = 'Check-in date is required'
+            
+        if not check_out_date:
+            errors['check_out_date'] = 'Check-out date is required'
+        elif check_in_date and check_out_date and check_in_date >= check_out_date:
+            errors['check_out_date'] = 'Check-out date must be after check-in date'
+            
+        # If there are validation errors, return to form with error messages
+        if errors:
+            for field, message in errors.items():
+                flash(f"{field.replace('_', ' ').title()}: {message}", 'danger')
             return render_template('book_room.html', room_types=room_types)
         
         # Find available room
         room_type_obj = RoomType.query.filter_by(type=room_type).first()
+        if not room_type_obj:
+            flash(f'Invalid room type selected', 'danger')
+            return render_template('book_room.html', room_types=room_types)
+            
         available_room = Room.query.filter_by(room_type_id=room_type_obj.id, is_booked=False).first()
         
         if not available_room:
@@ -249,8 +294,12 @@ def book_room():
         # Generate booking ID
         booking_id = generate_booking_id()
         
-        # Get room rate
-        total_bill = ROOM_RATES.get(room_type, 0)
+        # Calculate stay duration
+        stay_duration = calculate_date_difference(check_in_date, check_out_date)
+        
+        # Get room rate and calculate total
+        room_rate = room_type_obj.rate
+        total_bill = room_rate * stay_duration
         
         # Create new customer record
         customer = Customer(
@@ -270,21 +319,57 @@ def book_room():
         available_room.is_booked = True
         available_room.current_booking_id = booking_id
         
-        # Save to database
-        db.session.add(customer)
-        db.session.commit()
-        
-        # Store booking ID in session for bill generation
-        session['current_booking_id'] = booking_id
-        
-        # Show booking history if this customer has made previous bookings
-        if 'previous_phone' in session:
-            return redirect(url_for('booking_history'))
-        
-        flash('Room booked successfully!', 'success')
-        return redirect(url_for('food_menu'))
+        try:
+            # Save to database
+            db.session.add(customer)
+            db.session.commit()
+            
+            # Store booking ID in session for bill generation
+            session['current_booking_id'] = booking_id
+            
+            # Send email confirmation if email provided
+            if email and EMAIL_USER and EMAIL_PASSWORD:
+                email_subject = f"Hotel Haven - Booking Confirmation #{booking_id}"
+                email_body = f"""
+                <html>
+                <body>
+                    <h2>Booking Confirmation</h2>
+                    <p>Dear {name},</p>
+                    <p>Thank you for booking with Hotel Haven. Your booking has been confirmed.</p>
+                    <p><strong>Booking Details:</strong></p>
+                    <ul>
+                        <li>Booking ID: {booking_id}</li>
+                        <li>Room Type: {room_type}</li>
+                        <li>Check-in: {check_in_date}</li>
+                        <li>Check-out: {check_out_date}</li>
+                        <li>Duration: {stay_duration} night(s)</li>
+                        <li>Room Rate: ₹{room_rate}/night</li>
+                        <li>Total: ₹{total_bill}</li>
+                    </ul>
+                    <p>We look forward to welcoming you to Hotel Haven!</p>
+                </body>
+                </html>
+                """
+                send_email(email, email_subject, email_body)
+            
+            # Show booking history if this customer has made previous bookings
+            if 'previous_phone' in session:
+                flash('Room booked successfully! We found previous bookings under this phone number.', 'success')
+                return redirect(url_for('booking_history'))
+            
+            flash('Room booked successfully!', 'success')
+            return redirect(url_for('food_menu'))
+            
+        except Exception as e:
+            db.session.rollback()
+            logging.error(f"Error during booking: {str(e)}")
+            flash(f'An error occurred during booking. Please try again.', 'danger')
+            return render_template('book_room.html', room_types=room_types)
     
-    return render_template('book_room.html', room_types=room_types)
+    # For GET requests
+    today = datetime.now().strftime('%Y-%m-%d')
+    
+    return render_template('book_room.html', room_types=room_types, today=today)
 
 @app.route('/booking_history')
 def booking_history():

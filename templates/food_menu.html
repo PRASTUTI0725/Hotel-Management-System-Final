@@ -7,15 +7,31 @@
     .menu-item {
         transition: all 0.3s;
         border-radius: 8px;
+        height: 100%;
     }
     .menu-item:hover {
         transform: translateY(-5px);
         box-shadow: 0 10px 20px rgba(0,0,0,0.1);
     }
+    .cuisine-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        padding-bottom: 5px;
+    }
+    .cuisine-tabs::-webkit-scrollbar {
+        height: 5px;
+    }
+    .cuisine-tabs::-webkit-scrollbar-thumb {
+        background-color: rgba(var(--bs-primary-rgb), 0.5);
+        border-radius: 5px;
+    }
     .cuisine-tabs .nav-link {
+        white-space: nowrap;
         border-radius: 50px;
         padding: 8px 20px;
         margin: 0 5px;
+        font-weight: 500;
     }
     .cuisine-tabs .nav-link.active {
         background-color: var(--bs-primary);
@@ -28,32 +44,107 @@
         position: relative;
         margin-top: 2rem;
         padding-bottom: 0.5rem;
+        border-bottom: 2px solid rgba(var(--bs-primary-rgb), 0.2);
     }
     .category-heading:after {
         content: '';
         position: absolute;
-        bottom: 0;
+        bottom: -2px;
         left: 0;
-        width: 50px;
-        height: 3px;
+        width: 60px;
+        height: 2px;
         background-color: var(--bs-primary);
+    }
+    .food-image {
+        height: 150px;
+        object-fit: cover;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+    .card-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 10;
+    }
+    .cart-summary {
+        position: sticky;
+        bottom: 20px;
+        background-color: rgba(var(--bs-dark-rgb), 0.9);
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        padding: 15px;
+        z-index: 100;
+        display: none;
+    }
+    .cart-summary.show {
+        display: block;
+    }
+    .cart-badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        font-size: 0.7rem;
+    }
+    .price-tag {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background-color: var(--bs-primary);
+        color: white;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-weight: bold;
+    }
+    #search-box {
+        position: relative;
+    }
+    #search-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background-color: var(--bs-dark);
+        border: 1px solid var(--bs-gray-700);
+        border-radius: 5px;
+        z-index: 1000;
+        max-height: 300px;
+        overflow-y: auto;
+        display: none;
+    }
+    .search-item {
+        padding: 10px 15px;
+        border-bottom: 1px solid var(--bs-gray-700);
+        cursor: pointer;
+    }
+    .search-item:hover {
+        background-color: var(--bs-gray-800);
     }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container">
-    <h1 class="text-center mb-5">Food Menu</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Food Menu</h1>
+        <div id="search-box" class="position-relative w-100 max-w-md">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" id="menu-search" class="form-control" placeholder="Search for dishes...">
+            </div>
+            <div id="search-results" class="shadow"></div>
+        </div>
+    </div>
     
     <!-- Instructions -->
     <div class="alert alert-info mb-4">
         <h5><i class="fas fa-info-circle me-2"></i>Add Food to Your Order</h5>
-        <p class="mb-0">Select the quantity for each item you want to order. When you're done, click "Place Food Order" at the bottom of the page.</p>
+        <p class="mb-0">Browse our extensive menu featuring authentic Indian cuisine and international favorites. Select items and quantities, then click "Place Food Order" when you're ready.</p>
     </div>
     
-    <form method="POST">
+    <form method="POST" id="food-order-form">
         <!-- Category Nav Tabs -->
-        <ul class="nav nav-tabs mb-4" id="menuTabs" role="tablist">
+        <ul class="nav nav-pills cuisine-tabs mb-4" id="menuTabs" role="tablist">
             {% for category in categories %}
             <li class="nav-item" role="presentation">
                 <button class="nav-link {% if loop.first %}active{% endif %}" 
@@ -64,6 +155,27 @@
                         role="tab" 
                         aria-controls="menu-{{ category|lower|replace(' ', '-') }}" 
                         aria-selected="{% if loop.first %}true{% else %}false{% endif %}">
+                    {% if category == "Main Course" %}
+                        <i class="fas fa-utensils me-1"></i>
+                    {% elif category == "Breakfast" %}
+                        <i class="fas fa-coffee me-1"></i>
+                    {% elif category == "Desserts" %}
+                        <i class="fas fa-ice-cream me-1"></i>
+                    {% elif category == "Beverages" %}
+                        <i class="fas fa-glass-cheers me-1"></i>
+                    {% elif category == "Snacks" %}
+                        <i class="fas fa-cookie me-1"></i>
+                    {% elif category == "Breads" %}
+                        <i class="fas fa-bread-slice me-1"></i>
+                    {% elif category == "Rice" %}
+                        <i class="fas fa-seedling me-1"></i>
+                    {% elif category == "Soups" %}
+                        <i class="fas fa-soup me-1"></i>
+                    {% elif category == "Salads" %}
+                        <i class="fas fa-carrot me-1"></i>
+                    {% else %}
+                        <i class="fas fa-hamburger me-1"></i>
+                    {% endif %}
                     {{ category }}
                 </button>
             </li>
@@ -79,22 +191,52 @@
                  aria-labelledby="tab-{{ category|lower|replace(' ', '-') }}">
                 
                 {% for cuisine, items in menu_by_category[category].items() %}
-                <div class="mb-4">
-                    <h3 class="category-heading">{{ cuisine }}</h3>
+                <div class="mb-5">
+                    <h3 class="category-heading">{{ cuisine }}
+                        {% if cuisine == "North Indian" %}
+                            <span class="badge bg-danger ms-2">Popular</span>
+                        {% elif cuisine == "South Indian" %}
+                            <span class="badge bg-success ms-2">Chef's Choice</span>
+                        {% endif %}
+                    </h3>
                     <div class="row g-4 mt-3">
                         {% for item in items %}
-                        <div class="col-md-6 col-lg-4">
-                            <div class="card h-100 menu-item">
-                                <div class="card-body">
+                        <div class="col-md-6 col-lg-4 menu-item-container" 
+                             data-name="{{ item.name|lower }}" 
+                             data-category="{{ category|lower }}" 
+                             data-cuisine="{{ cuisine|lower }}">
+                            <div class="card menu-item">
+                                {% if cuisine == "North Indian" or cuisine == "South Indian" %}
+                                <div class="position-relative">
+                                    <img src="https://source.unsplash.com/300x150/?{{ item.name|urlencode }},food" 
+                                         class="card-img-top food-image" 
+                                         alt="{{ item.name }}">
+                                    <div class="price-tag">₹{{ item.price }}</div>
+                                </div>
+                                {% endif %}
+                                <div class="card-body d-flex flex-column">
                                     <h5 class="card-title">{{ item.name }}</h5>
-                                    <p class="card-text text-muted">{{ item.description }}</p>
-                                    <p class="card-text text-primary fw-bold">₹{{ item.price }}</p>
-                                    <div class="d-flex align-items-center mt-3">
+                                    <p class="card-text text-muted flex-grow-1">{{ item.description }}</p>
+                                    {% if not (cuisine == "North Indian" or cuisine == "South Indian") %}
+                                    <p class="card-text text-primary fw-bold mt-2 mb-3">₹{{ item.price }}</p>
+                                    {% endif %}
+                                    <div class="d-flex align-items-center mt-auto">
                                         <div class="input-group quantity-control">
                                             <button class="btn btn-outline-secondary decrement-btn" type="button">-</button>
-                                            <input type="number" class="form-control text-center" name="item_{{ item.id }}" value="0" min="0" max="10">
+                                            <input type="number" class="form-control text-center item-quantity" 
+                                                   name="item_{{ item.id }}" 
+                                                   data-item-id="{{ item.id }}"
+                                                   data-item-name="{{ item.name }}"
+                                                   data-item-price="{{ item.price }}"
+                                                   value="0" min="0" max="10">
                                             <button class="btn btn-outline-secondary increment-btn" type="button">+</button>
                                         </div>
+                                        <button type="button" class="btn btn-primary ms-2 add-to-cart-btn" 
+                                                data-item-id="{{ item.id }}"
+                                                data-item-name="{{ item.name }}"
+                                                data-item-price="{{ item.price }}">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -107,7 +249,72 @@
             {% endfor %}
         </div>
         
-        <div class="d-grid gap-2 col-md-6 mx-auto mt-5">
+        <!-- Cart Summary (Fixed at bottom) -->
+        <div class="cart-summary" id="cartSummary">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <h5 class="text-white mb-0"><i class="fas fa-shopping-cart me-2"></i>Your Order <span class="badge bg-danger rounded-pill cart-badge" id="cartCount">0</span></h5>
+                </div>
+                <div class="col-md-3">
+                    <p class="text-white mb-0">Total: <span class="fw-bold" id="cartTotal">₹0.00</span></p>
+                </div>
+                <div class="col-md-6 d-flex justify-content-end">
+                    <button type="button" class="btn btn-outline-light me-2" id="viewCartBtn">
+                        <i class="fas fa-eye me-1"></i> View Order
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-utensils me-2"></i>Place Food Order
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order Summary Modal -->
+        <div class="modal fade" id="cartModal" tabindex="-1" aria-labelledby="cartModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="cartModalLabel">Your Order</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i> Review your order before proceeding to payment.
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                        <th>Subtotal</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cartItems">
+                                    <!-- Cart items will be added here dynamically -->
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-dark">
+                                        <td colspan="3" class="text-end fw-bold">Total:</td>
+                                        <td colspan="2" class="fw-bold" id="modalCartTotal">₹0.00</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue Shopping</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-utensils me-2"></i>Place Food Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-grid gap-2 col-md-6 mx-auto mt-5 mb-5">
             <button type="submit" class="btn btn-primary btn-lg">
                 <i class="fas fa-utensils me-2"></i>Place Food Order
             </button>
@@ -121,23 +328,213 @@
 
 {% block scripts %}
 <script>
-    // Quantity increment/decrement buttons
-    document.querySelectorAll('.increment-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const input = this.parentNode.querySelector('input');
-            const value = parseInt(input.value);
-            if (value < parseInt(input.max)) {
-                input.value = value + 1;
+    document.addEventListener('DOMContentLoaded', function() {
+        // Cart functionality
+        const cartItems = {};
+        const cartSummary = document.getElementById('cartSummary');
+        const cartCount = document.getElementById('cartCount');
+        const cartTotal = document.getElementById('cartTotal');
+        const modalCartTotal = document.getElementById('modalCartTotal');
+        const cartItemsContainer = document.getElementById('cartItems');
+        const viewCartBtn = document.getElementById('viewCartBtn');
+        const cartModal = new bootstrap.Modal(document.getElementById('cartModal'));
+
+        // Quantity increment/decrement buttons
+        document.querySelectorAll('.increment-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const input = this.parentNode.querySelector('input');
+                const value = parseInt(input.value);
+                if (value < parseInt(input.max)) {
+                    input.value = value + 1;
+                    updateCart(input);
+                }
+            });
+        });
+        
+        document.querySelectorAll('.decrement-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const input = this.parentNode.querySelector('input');
+                const value = parseInt(input.value);
+                if (value > parseInt(input.min)) {
+                    input.value = value - 1;
+                    updateCart(input);
+                }
+            });
+        });
+        
+        // Add to cart buttons
+        document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const itemId = this.getAttribute('data-item-id');
+                const input = document.querySelector(`input[data-item-id="${itemId}"]`);
+                const currentValue = parseInt(input.value);
+                input.value = currentValue + 1;
+                updateCart(input);
+            });
+        });
+        
+        // Update cart when quantity changes
+        function updateCart(input) {
+            const itemId = input.getAttribute('data-item-id');
+            const itemName = input.getAttribute('data-item-name');
+            const itemPrice = parseFloat(input.getAttribute('data-item-price'));
+            const quantity = parseInt(input.value);
+            
+            if (quantity > 0) {
+                cartItems[itemId] = {
+                    name: itemName,
+                    price: itemPrice,
+                    quantity: quantity,
+                    subtotal: itemPrice * quantity
+                };
+            } else {
+                delete cartItems[itemId];
+            }
+            
+            updateCartSummary();
+        }
+        
+        // View cart button
+        viewCartBtn.addEventListener('click', function() {
+            updateCartModal();
+            cartModal.show();
+        });
+        
+        // Update cart summary
+        function updateCartSummary() {
+            const totalItems = Object.keys(cartItems).length;
+            let totalAmount = 0;
+            
+            for (const id in cartItems) {
+                totalAmount += cartItems[id].subtotal;
+            }
+            
+            cartCount.textContent = totalItems;
+            cartTotal.textContent = `₹${totalAmount.toFixed(2)}`;
+            
+            if (totalItems > 0) {
+                cartSummary.classList.add('show');
+            } else {
+                cartSummary.classList.remove('show');
+            }
+        }
+        
+        // Update cart modal
+        function updateCartModal() {
+            cartItemsContainer.innerHTML = '';
+            let totalAmount = 0;
+            
+            for (const id in cartItems) {
+                const item = cartItems[id];
+                totalAmount += item.subtotal;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>₹${item.price.toFixed(2)}</td>
+                    <td>${item.quantity}</td>
+                    <td>₹${item.subtotal.toFixed(2)}</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-item" data-item-id="${id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                cartItemsContainer.appendChild(tr);
+            }
+            
+            modalCartTotal.textContent = `₹${totalAmount.toFixed(2)}`;
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const itemId = this.getAttribute('data-item-id');
+                    const input = document.querySelector(`input[data-item-id="${itemId}"]`);
+                    input.value = 0;
+                    updateCart(input);
+                    updateCartModal();
+                });
+            });
+        }
+        
+        // Search functionality
+        const searchInput = document.getElementById('menu-search');
+        const searchResults = document.getElementById('search-results');
+        const menuItems = document.querySelectorAll('.menu-item-container');
+        
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            
+            if (query.length < 2) {
+                searchResults.style.display = 'none';
+                return;
+            }
+            
+            const matches = [];
+            
+            menuItems.forEach(item => {
+                const name = item.getAttribute('data-name');
+                const category = item.getAttribute('data-category');
+                const cuisine = item.getAttribute('data-cuisine');
+                
+                if (name.includes(query) || category.includes(query) || cuisine.includes(query)) {
+                    const itemName = item.querySelector('.card-title').textContent;
+                    const itemCategory = item.getAttribute('data-category');
+                    const itemCuisine = item.getAttribute('data-cuisine');
+                    
+                    matches.push({
+                        name: itemName,
+                        category: itemCategory,
+                        cuisine: itemCuisine,
+                        element: item
+                    });
+                }
+            });
+            
+            if (matches.length > 0) {
+                searchResults.innerHTML = '';
+                
+                matches.forEach(match => {
+                    const div = document.createElement('div');
+                    div.className = 'search-item';
+                    div.innerHTML = `
+                        <div>${match.name}</div>
+                        <small class="text-muted">${match.cuisine}, ${match.category}</small>
+                    `;
+                    
+                    div.addEventListener('click', function() {
+                        // Find the tab that contains this item
+                        const tabId = `tab-${match.category.replace(/ /g, '-')}`;
+                        document.getElementById(tabId).click();
+                        
+                        // Scroll to the item
+                        setTimeout(() => {
+                            match.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            match.element.querySelector('.card').classList.add('border-primary');
+                            setTimeout(() => {
+                                match.element.querySelector('.card').classList.remove('border-primary');
+                            }, 2000);
+                        }, 300);
+                        
+                        // Clear search
+                        searchInput.value = '';
+                        searchResults.style.display = 'none';
+                    });
+                    
+                    searchResults.appendChild(div);
+                });
+                
+                searchResults.style.display = 'block';
+            } else {
+                searchResults.innerHTML = '<div class="search-item">No results found</div>';
+                searchResults.style.display = 'block';
             }
         });
-    });
-    
-    document.querySelectorAll('.decrement-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const input = this.parentNode.querySelector('input');
-            const value = parseInt(input.value);
-            if (value > parseInt(input.min)) {
-                input.value = value - 1;
+        
+        // Hide search results when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!searchInput.contains(event.target) && !searchResults.contains(event.target)) {
+                searchResults.style.display = 'none';
             }
         });
     });

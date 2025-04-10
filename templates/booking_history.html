@@ -2,80 +2,163 @@
 
 {% block title %}Hotel Haven - Booking History{% endblock %}
 
+{% block head_extra %}
+<style>
+    .booking-card {
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+    .booking-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .current-booking-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 8px 15px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        z-index: 10;
+        font-weight: 600;
+    }
+    .booking-detail {
+        margin-bottom: 5px;
+    }
+    .booking-detail strong {
+        display: inline-block;
+        min-width: 120px;
+    }
+    .booking-card .card-header {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .booking-actions {
+        margin-top: 15px;
+        text-align: right;
+    }
+    .booking-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+    .room-type-icon {
+        font-size: 2.5rem;
+        line-height: 1;
+        margin-right: 15px;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h3 class="mb-0"><i class="fas fa-history me-2"></i>Booking History for {{ customer_name }}</h3>
+    <h1 class="mb-4"><i class="fas fa-history me-2"></i>Your Booking History</h1>
+    
+    {% if bookings %}
+    <div class="alert alert-info mb-4">
+        <h5><i class="fas fa-info-circle me-2"></i>Welcome Back, {{ customer_name }}!</h5>
+        <p class="mb-0">We found your previous bookings based on your phone number. Here's a summary of all your bookings with us.</p>
+    </div>
+    
+    <div class="row g-4">
+        {% for booking in bookings %}
+        <div class="col-md-6">
+            <div class="card booking-card h-100 {% if booking.booking_id == current_booking_id %}border-primary{% endif %}">
+                {% if booking.booking_id == current_booking_id %}
+                <div class="current-booking-badge bg-primary text-white">
+                    <i class="fas fa-check-circle me-1"></i> Current Booking
                 </div>
-                <div class="card-body">
-                    <div class="alert alert-info mb-4">
-                        <div class="d-flex">
-                            <div class="me-3">
-                                <i class="fas fa-info-circle fa-2x"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-1">Welcome Back!</h5>
-                                <p class="mb-0">We found your previous bookings with phone number. Your new booking has been created successfully! Below is your history of stays with us.</p>
-                            </div>
+                {% endif %}
+                
+                <div class="card-header bg-transparent">
+                    <div class="d-flex align-items-center">
+                        <div class="room-type-icon text-primary">
+                            {% if booking.room_type == 'Single' %}
+                            <i class="fas fa-bed"></i>
+                            {% elif booking.room_type == 'Double' %}
+                            <i class="fas fa-bed"></i><i class="fas fa-bed"></i>
+                            {% else %}
+                            <i class="fas fa-hotel"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h5 class="card-title mb-0">{{ booking.room_type }} Room</h5>
+                            <p class="text-muted mb-0">Booking ID: {{ booking.booking_id }}</p>
                         </div>
                     </div>
-                    
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Booking ID</th>
-                                    <th>Room Type</th>
-                                    <th>Check-in Date</th>
-                                    <th>Check-out Date</th>
-                                    <th>Duration</th>
-                                    <th>Booking Date</th>
-                                    <th>Amount</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for booking in bookings %}
-                                <tr {% if booking.booking_id == current_booking_id %}class="table-primary"{% endif %}>
-                                    <td>
-                                        {{ booking.booking_id }}
-                                        {% if booking.booking_id == current_booking_id %}
-                                        <span class="badge bg-success">New</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>{{ booking.room_type }}</td>
-                                    <td>{{ booking.check_in_date }}</td>
-                                    <td>{{ booking.check_out_date }}</td>
-                                    <td>{{ booking.get_duration() }} night(s)</td>
-                                    <td>{{ booking.booking_date.strftime('%d-%m-%Y %H:%M') }}</td>
-                                    <td>₹{{ booking.total_bill }}</td>
-                                    <td>
-                                        {% if booking.paid %}
-                                        <span class="badge bg-success">Paid</span>
-                                        {% else %}
-                                        <span class="badge bg-danger">Unpaid</span>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                </div>
+                
+                <div class="card-body">
+                    <div class="booking-status {% if booking.paid %}bg-success{% else %}bg-danger{% endif %} text-white">
+                        {% if booking.paid %}
+                        <i class="fas fa-check-circle me-1"></i> Paid
+                        {% else %}
+                        <i class="fas fa-times-circle me-1"></i> Unpaid
+                        {% endif %}
                     </div>
                     
-                    <div class="d-grid gap-2 col-md-6 mx-auto mt-4">
-                        <a href="{{ url_for('food_menu') }}" class="btn btn-primary btn-lg">
-                            <i class="fas fa-utensils me-2"></i>Continue to Food Menu
+                    <div class="booking-detail">
+                        <strong>Check-in:</strong> {{ booking.check_in_date }}
+                    </div>
+                    <div class="booking-detail">
+                        <strong>Check-out:</strong> {{ booking.check_out_date }}
+                    </div>
+                    <div class="booking-detail">
+                        <strong>Duration:</strong> {{ booking.get_duration() }} night(s)
+                    </div>
+                    <div class="booking-detail">
+                        <strong>Booked on:</strong> {{ booking.booking_date.strftime('%d %b, %Y') }}
+                    </div>
+                    <div class="booking-detail">
+                        <strong>Total Amount:</strong> ₹{{ '%0.2f'| format(booking.total_bill) }}
+                    </div>
+                    
+                    {% if booking.transaction_id %}
+                    <div class="booking-detail">
+                        <strong>Transaction ID:</strong> {{ booking.transaction_id }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="booking-actions">
+                        {% if not booking.paid %}
+                        <a href="{{ url_for('pay_online', booking_id=booking.booking_id) }}" class="btn btn-success btn-sm">
+                            <i class="fas fa-credit-card me-1"></i> Pay Now
                         </a>
-                        <a href="{{ url_for('generate_final_bill') }}" class="btn btn-outline-secondary">
-                            <i class="fas fa-receipt me-2"></i>Skip to Bill Generation
+                        {% else %}
+                        <a href="{{ url_for('payment_success', booking_id=booking.booking_id) }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-receipt me-1"></i> View Receipt
                         </a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
         </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+        <h5><i class="fas fa-exclamation-triangle me-2"></i>No Booking History Found</h5>
+        <p>We couldn't find any previous bookings for you.</p>
+    </div>
+    {% endif %}
+    
+    <div class="d-flex justify-content-between my-4">
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Home
+        </a>
+        {% if current_booking_id %}
+        <a href="{{ url_for('food_menu') }}" class="btn btn-primary">
+            <i class="fas fa-utensils me-2"></i>Continue to Food Menu
+        </a>
+        {% else %}
+        <a href="{{ url_for('book_room') }}" class="btn btn-primary">
+            <i class="fas fa-bed me-2"></i>Book a Room
+        </a>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

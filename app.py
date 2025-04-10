@@ -710,50 +710,159 @@ def admin_panel():
 @login_required
 def occupancy_report():
     """Generate occupancy report for a date range"""
-    room_types = RoomType.query.all()
-    occupancy_data = {}
+    # Get form parameters
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
     
-    if request.method == 'POST':
-        start_date = request.form.get('start_date')
-        end_date = request.form.get('end_date')
-        
-        if not start_date or not end_date:
-            flash('Please select both start and end dates', 'warning')
-            return render_template('occupancy_report.html', room_types=room_types)
-        
-        # Convert to datetime objects
-        start_date_obj = datetime.strptime(start_date, '%Y-%m-%d')
-        end_date_obj = datetime.strptime(end_date, '%Y-%m-%d')
-        
-        # Check date range
-        if start_date_obj > end_date_obj:
-            flash('Start date must be before end date', 'warning')
-            return render_template('occupancy_report.html', room_types=room_types)
-        
-        # Get all bookings in the date range
-        bookings = Customer.query.filter(
-            ((Customer.check_in_date <= end_date) & (Customer.check_out_date >= start_date))
-        ).all()
-        
-        # Calculate occupancy for each room type
-        for room_type in room_types:
-            # Count bookings for this room type
-            bookings_for_type = [b for b in bookings if b.room_type == room_type.type]
-            
-            occupancy_data[room_type.type] = {
-                'total_rooms': room_type.total_rooms,
-                'booked_rooms': len(bookings_for_type),
-                'occupancy_rate': (len(bookings_for_type) / room_type.total_rooms * 100) if room_type.total_rooms > 0 else 0
-            }
-        
+    # Default date range (current month)
+    if not start_date or not end_date:
+        today = datetime.now()
+        start_date = datetime(today.year, today.month, 1).strftime('%Y-%m-%d')
+        end_date = today.strftime('%Y-%m-%d')
+        report_generated = False
+    else:
+        report_generated = True
+    
+    # Parse dates for calculations
+    start_date_obj = datetime.strptime(start_date, '%Y-%m-%d')
+    end_date_obj = datetime.strptime(end_date, '%Y-%m-%d')
+    
+    # Check date range
+    if start_date_obj > end_date_obj:
+        flash('Start date must be before end date', 'warning')
         return render_template('occupancy_report.html', 
-                              room_types=room_types, 
-                              occupancy_data=occupancy_data,
                               start_date=start_date,
                               end_date=end_date,
-                              report_generated=True)
+                              report_generated=False)
     
-    return render_template('occupancy_report.html', room_types=room_types)
+    # Calculate total days in the range
+    total_days = (end_date_obj - start_date_obj).days + 1
+    
+    # Get all room types and rooms
+    room_types = RoomType.query.all()
+    rooms = Room.query.all()
+    
+    # Get all bookings that overlap with the date range
+    bookings = Customer.query.filter(
+        Customer.check_in_date <= end_date,
+        Customer.check_out_date >= start_date
+    ).all()
+    
+    # Calculate occupancy by room type
+    room_type_occupancy = {}
+    total_room_nights = 0
+    total_revenue = 0
+    
+    for room_type in room_types:
+        # Get all rooms of this type
+        type_rooms = Room.query.filter_by(room_type_id=room_type.id).all()
+        total_rooms_of_type = len(type_rooms)
+        
+        # Get bookings for this room type
+        type_bookings = [b for b in bookings if b.room_type == room_type.type]
+        
+        # Calculate total nights booked
+        room_nights = 0
+        revenue = 0
+        
+        for booking in type_bookings:
+            # Calculate overlap with the requested date range
+            booking_start = max(start_date_obj, datetime.strptime(booking.check_in_date, '%Y-%m-%d'))
+            booking_end = min(end_date_obj, datetime.strptime(booking.check_out_date, '%Y-%m-%d'))
+            nights = (booking_end - booking_start).days + 1
+            
+            if nights > 0:
+                room_nights += nights
+                
+                # Calculate revenue (only count the portion within our date range)
+                stay_duration = calculate_date_difference(booking.check_in_date, booking.check_out_date)
+                daily_rate = booking.total_bill / stay_duration if stay_duration > 0 else 0
+                revenue += daily_rate * nights
+        
+        # Maximum possible room nights for this type
+        max_room_nights = total_rooms_of_type * total_days
+        
+        # Calculate occupancy rate
+        occupancy_rate = (room_nights / max_room_nights * 100) if max_room_nights > 0 else 0
+        
+        # Store the data
+        room_type_occupancy[room_type.type] = {
+            'total': total_rooms_of_type,
+            'room_nights': room_nights,
+            'max_room_nights': max_room_nights,
+            'occupancy_rate': occupancy_rate,
+            'revenue': revenue
+        }
+        
+        # Update totals
+        total_room_nights += room_nights
+        total_revenue += revenue
+    
+    # Calculate daily occupancy
+    daily_occupancy = {}
+    
+    # Create a list of all dates in the range
+    current_date = start_date_obj
+    while current_date <= end_date_obj:
+        date_str = current_date.strftime('%Y-%m-%d')
+        # Count bookings active on this date
+        active_bookings = 0
+        for booking in bookings:
+            if booking.check_in_date <= date_str and booking.check_out_date >= date_str:
+                active_bookings += 1
+        
+        # Calculate occupancy for this day
+        daily_rate = (active_bookings / len(rooms) * 100) if rooms else 0
+        daily_occupancy[date_str] = daily_rate
+        
+        # Move to next day
+        current_date += timedelta(days=1)
+    
+    # Room details for the report
+    room_details = {}
+    for room_type in room_types:
+        type_rooms = Room.query.filter_by(room_type_id=room_type.id).all()
+        room_details[room_type.type] = []
+        
+        for room in type_rooms:
+            # Calculate this room's occupancy in the date range
+            room_bookings = 0
+            for booking in bookings:
+                if (booking.room_type == room_type.type and 
+                    room.current_booking_id == booking.booking_id):
+                    # Count overlap days
+                    booking_start = max(start_date_obj, datetime.strptime(booking.check_in_date, '%Y-%m-%d'))
+                    booking_end = min(end_date_obj, datetime.strptime(booking.check_out_date, '%Y-%m-%d'))
+                    room_bookings += (booking_end - booking_start).days + 1
+            
+            # Calculate occupancy rate for this room
+            room_occupancy_rate = (room_bookings / total_days * 100) if total_days > 0 else 0
+            
+            room_details[room_type.type].append({
+                'room_number': room.room_number,
+                'is_booked': room.is_booked,
+                'occupancy_rate': room_occupancy_rate
+            })
+    
+    # Overall occupancy rate
+    total_possible_room_nights = len(rooms) * total_days
+    overall_occupancy_rate = (total_room_nights / total_possible_room_nights * 100) if total_possible_room_nights > 0 else 0
+    
+    return render_template(
+        'occupancy_report.html',
+        start_date=start_date,
+        end_date=end_date,
+        bookings=bookings,
+        room_type_occupancy=room_type_occupancy,
+        daily_occupancy=daily_occupancy,
+        room_details=room_details,
+        total_room_nights=total_room_nights,
+        maximum_room_nights=total_possible_room_nights,
+        overall_occupancy_rate=overall_occupancy_rate,
+        total_revenue=total_revenue,
+        total_bookings=len(bookings),
+        report_generated=report_generated
+    )
 
 @app.route('/mark_as_paid/<booking_id>')
 @login_required

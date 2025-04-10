@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Hotel Haven - Home{% endblock %}
+
+{% block head_extra %}
+<style>
+    .carousel-item img {
+        height: 500px;
+        object-fit: cover;
+        width: 100%;
+    }
+    .feature-icon {
+        font-size: 2rem;
+        height: 3.5rem;
+        width: 3.5rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Carousel Section -->
+<div id="roomCarousel" class="carousel slide carousel-fade mb-5" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#roomCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Single Room"></button>
+        <button type="button" data-bs-target="#roomCarousel" data-bs-slide-to="1" aria-label="Double Room"></button>
+        <button type="button" data-bs-target="#roomCarousel" data-bs-slide-to="2" aria-label="Suite"></button>
+    </div>
+    <div class="carousel-inner rounded shadow">
+        <!-- Single Room -->
+        <div class="carousel-item active">
+            <svg class="d-block w-100" height="500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Single Room" preserveAspectRatio="xMidYMid slice" focusable="false">
+                <title>Single Room</title>
+                <rect width="100%" height="100%" fill="#3d5a80"/>
+                <text x="50%" y="50%" fill="#ecf0f1" dy=".3em" text-anchor="middle" font-size="24">Single Room</text>
+                <svg x="25%" y="20%" width="50%" height="60%" viewBox="0 0 24 24" fill="none" stroke="#ecf0f1" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <path d="M4 12h16"/>
+                    <path d="M12 5v14"/>
+                </svg>
+            </svg>
+            <div class="carousel-caption d-none d-md-block">
+                <h2>Single Room</h2>
+                <p>Cozy room with a single bed, perfect for solo travelers. ₹2500/night</p>
+                <a href="{{ url_for('book_room') }}" class="btn btn-outline-light">Book Now</a>
+            </div>
+        </div>
+        <!-- Double Room -->
+        <div class="carousel-item">
+            <svg class="d-block w-100" height="500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Double Room" preserveAspectRatio="xMidYMid slice" focusable="false">
+                <title>Double Room</title>
+                <rect width="100%" height="100%" fill="#457b9d"/>
+                <text x="50%" y="50%" fill="#ecf0f1" dy=".3em" text-anchor="middle" font-size="24">Double Room</text>
+                <svg x="25%" y="20%" width="50%" height="60%" viewBox="0 0 24 24" fill="none" stroke="#ecf0f1" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <path d="M4 15V5"/>
+                    <path d="M20 15V5"/>
+                    <path d="M2 9h20"/>
+                    <path d="M2 19h20"/>
+                </svg>
+            </svg>
+            <div class="carousel-caption d-none d-md-block">
+                <h2>Double Room</h2>
+                <p>Comfortable room with a double bed, suitable for couples. ₹3500/night</p>
+                <a href="{{ url_for('book_room') }}" class="btn btn-outline-light">Book Now</a>
+            </div>
+        </div>
+        <!-- Suite -->
+        <div class="carousel-item">
+            <svg class="d-block w-100" height="500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Suite" preserveAspectRatio="xMidYMid slice" focusable="false">
+                <title>Suite</title>
+                <rect width="100%" height="100%" fill="#1d3557"/>
+                <text x="50%" y="50%" fill="#ecf0f1" dy=".3em" text-anchor="middle" font-size="24">Luxury Suite</text>
+                <svg x="15%" y="20%" width="70%" height="60%" viewBox="0 0 24 24" fill="none" stroke="#ecf0f1" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <line x1="2" y1="10" x2="22" y2="10" />
+                    <line x1="7" y1="5" x2="7" y2="19" />
+                    <line x1="17" y1="5" x2="17" y2="19" />
+                    <rect x="10" y="14" width="4" height="2" />
+                </svg>
+            </svg>
+            <div class="carousel-caption d-none d-md-block">
+                <h2>Luxury Suite</h2>
+                <p>Spacious suite with separate living area and premium amenities. ₹5000/night</p>
+                <a href="{{ url_for('book_room') }}" class="btn btn-outline-light">Book Now</a>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#roomCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#roomCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+<!-- Welcome Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 mb-4">Welcome to Hotel Haven</h1>
+                <p class="lead mb-4">Experience luxury and comfort at Hotel Haven. Our hotel offers the perfect blend of elegance, modern amenities, and warm hospitality to make your stay memorable.</p>
+                <a href="{{ url_for('book_room') }}" class="btn btn-primary btn-lg px-4 me-2">Book Now</a>
+                <a href="#services" class="btn btn-outline-secondary btn-lg px-4">Explore Services</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Room Types -->
+<section class="py-5 bg-dark">
+    <div class="container">
+        <h2 class="text-center mb-5">Our Room Types</h2>
+        <div class="row g-4">
+            {% for room_type in room_types %}
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow">
+                    <div class="card-body text-center">
+                        <h3 class="card-title">{{ room_type.type }}</h3>
+                        <p class="text-muted mb-4">₹{{ room_type.rate }} per night</p>
+                        <p class="card-text">{{ room_type.description }}</p>
+                        <a href="{{ url_for('book_room') }}" class="btn btn-outline-primary">Book Now</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="services" class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Our Amenities</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3>Fine Dining</h3>
+                    <p>Enjoy a wide variety of delicious Indian and international cuisine at our restaurant.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
+                        <i class="fas fa-wifi"></i>
+                    </div>
+                    <h3>Free Wi-Fi</h3>
+                    <p>Stay connected with high-speed internet access throughout the hotel.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
+                        <i class="fas fa-swimming-pool"></i>
+                    </div>
+                    <h3>Swimming Pool</h3>
+                    <p>Relax and refresh in our beautiful swimming pool with a stunning view.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <h3>Fitness Center</h3>
+                    <p>Keep up with your fitness routine in our state-of-the-art gymnasium.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <h3>Spa & Wellness</h3>
+                    <p>Indulge in rejuvenating spa treatments and therapies for complete relaxation.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
+                        <i class="fas fa-concierge-bell"></i>
+                    </div>
+                    <h3>Room Service</h3>
+                    <p>24/7 room service to cater to all your needs during your stay.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center">
+                <h2 class="mb-4">Ready to experience luxury?</h2>
+                <p class="lead mb-4">Book your stay now and enjoy our special rates and packages.</p>
+                <a href="{{ url_for('book_room') }}" class="btn btn-light btn-lg px-5">Book Your Room</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/carousel.js') }}"></script>
+{% endblock %}

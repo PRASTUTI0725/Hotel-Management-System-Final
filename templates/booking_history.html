@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Hotel Haven - Booking History{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-history me-2"></i>Booking History for {{ customer_name }}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <i class="fas fa-info-circle fa-2x"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Welcome Back!</h5>
+                                <p class="mb-0">We found your previous bookings with phone number. Your new booking has been created successfully! Below is your history of stays with us.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Room Type</th>
+                                    <th>Check-in Date</th>
+                                    <th>Check-out Date</th>
+                                    <th>Duration</th>
+                                    <th>Booking Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in bookings %}
+                                <tr {% if booking.booking_id == current_booking_id %}class="table-primary"{% endif %}>
+                                    <td>
+                                        {{ booking.booking_id }}
+                                        {% if booking.booking_id == current_booking_id %}
+                                        <span class="badge bg-success">New</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ booking.room_type }}</td>
+                                    <td>{{ booking.check_in_date }}</td>
+                                    <td>{{ booking.check_out_date }}</td>
+                                    <td>{{ booking.get_duration() }} night(s)</td>
+                                    <td>{{ booking.booking_date.strftime('%d-%m-%Y %H:%M') }}</td>
+                                    <td>₹{{ booking.total_bill }}</td>
+                                    <td>
+                                        {% if booking.paid %}
+                                        <span class="badge bg-success">Paid</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Unpaid</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="d-grid gap-2 col-md-6 mx-auto mt-4">
+                        <a href="{{ url_for('food_menu') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-utensils me-2"></i>Continue to Food Menu
+                        </a>
+                        <a href="{{ url_for('generate_final_bill') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-receipt me-2"></i>Skip to Bill Generation
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

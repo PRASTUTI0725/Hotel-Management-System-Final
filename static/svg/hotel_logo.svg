@@ -1,0 +1,32 @@
+<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect x="5" y="25" width="90" height="60" rx="5" fill="#1d3557" />
+  
+  <!-- Building -->
+  <rect x="10" y="30" width="80" height="50" rx="3" fill="#457b9d" />
+  
+  <!-- Windows -->
+  <rect x="20" y="40" width="10" height="10" rx="1" fill="#a8dadc" />
+  <rect x="40" y="40" width="10" height="10" rx="1" fill="#a8dadc" />
+  <rect x="60" y="40" width="10" height="10" rx="1" fill="#a8dadc" />
+  
+  <rect x="20" y="60" width="10" height="10" rx="1" fill="#a8dadc" />
+  <rect x="40" y="60" width="10" height="10" rx="1" fill="#a8dadc" />
+  <rect x="60" y="60" width="10" height="10" rx="1" fill="#a8dadc" />
+  
+  <!-- Door -->
+  <rect x="40" y="70" width="20" height="10" rx="2" fill="#e63946" />
+  <circle cx="45" cy="75" r="1.5" fill="#f1faee" />
+  
+  <!-- Roof -->
+  <polygon points="5,25 50,10 95,25" fill="#e63946" />
+  
+  <!-- Sign -->
+  <rect x="30" y="15" width="40" height="10" rx="2" fill="#f1faee" />
+  <text x="50" y="23" font-family="Arial" font-size="8" text-anchor="middle" fill="#1d3557">HOTEL</text>
+  
+  <!-- Stars -->
+  <polygon points="37,85 38,88 42,88 39,90 40,94 37,92 34,94 35,90 32,88 36,88" fill="#ffb703" />
+  <polygon points="47,85 48,88 52,88 49,90 50,94 47,92 44,94 45,90 42,88 46,88" fill="#ffb703" />
+  <polygon points="57,85 58,88 62,88 59,90 60,94 57,92 54,94 55,90 52,88 56,88" fill="#ffb703" />
+</svg>

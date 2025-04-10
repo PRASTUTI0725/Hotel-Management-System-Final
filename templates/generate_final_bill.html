@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Hotel Haven - Final Bill{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Booking Summary</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Booking Details</h5>
+                            <p><strong>Booking ID:</strong> {{ customer.booking_id }}</p>
+                            <p><strong>Name:</strong> {{ customer.name }}</p>
+                            <p><strong>Phone:</strong> {{ customer.phone }}</p>
+                            {% if customer.email %}
+                            <p><strong>Email:</strong> {{ customer.email }}</p>
+                            {% endif %}
+                            <p><strong>Booking Date:</strong> {{ customer.booking_date.strftime('%d-%m-%Y %H:%M') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Room Details</h5>
+                            <p><strong>Room Type:</strong> {{ customer.room_type }}</p>
+                            <p><strong>Check-in Date:</strong> {{ customer.check_in_date }}</p>
+                            <p><strong>Check-out Date:</strong> {{ customer.check_out_date }}</p>
+                            <p><strong>Duration of Stay:</strong> {{ stay_duration }} night(s)</p>
+                        </div>
+                    </div>
+                    
+                    <h5 class="mb-3">Bill Details</h5>
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Description</th>
+                                <th class="text-end">Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ customer.room_type }} Room ({{ stay_duration }} night(s) @ ₹{{ room_rate }}/night)</td>
+                                <td class="text-end">{{ room_total }}</td>
+                            </tr>
+                            
+                            {% if food_items %}
+                            <tr>
+                                <td colspan="2" class="table-secondary"><strong>Food Orders</strong></td>
+                            </tr>
+                            
+                            {% for item in food_items %}
+                            <tr>
+                                <td>{{ item.name }} x {{ item.quantity }}</td>
+                                <td class="text-end">{{ item.subtotal }}</td>
+                            </tr>
+                            {% endfor %}
+                            
+                            <tr>
+                                <td class="text-end"><strong>Food Subtotal</strong></td>
+                                <td class="text-end">{{ food_total }}</td>
+                            </tr>
+                            {% endif %}
+                            
+                            <tr class="table-primary">
+                                <td class="text-end"><strong>Total Amount</strong></td>
+                                <td class="text-end"><strong>₹{{ total_bill }}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        {% if customer.paid %}
+                        This booking has been paid. Transaction ID: {{ customer.transaction_id }}
+                        {% else %}
+                        Please complete the payment to confirm your booking.
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        {% if not customer.paid %}
+                        <a href="{{ url_for('pay_online', booking_id=customer.booking_id) }}" class="btn btn-success btn-lg">
+                            <i class="fas fa-credit-card me-2"></i>Pay Now
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-home me-2"></i>Return to Home
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

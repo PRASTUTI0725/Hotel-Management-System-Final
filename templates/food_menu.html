@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Hotel Haven - Food Menu{% endblock %}
+
+{% block head_extra %}
+<style>
+    .menu-item {
+        transition: all 0.3s;
+        border-radius: 8px;
+    }
+    .menu-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .cuisine-tabs .nav-link {
+        border-radius: 50px;
+        padding: 8px 20px;
+        margin: 0 5px;
+    }
+    .cuisine-tabs .nav-link.active {
+        background-color: var(--bs-primary);
+        color: white;
+    }
+    .quantity-control {
+        width: 120px;
+    }
+    .category-heading {
+        position: relative;
+        margin-top: 2rem;
+        padding-bottom: 0.5rem;
+    }
+    .category-heading:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background-color: var(--bs-primary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-center mb-5">Food Menu</h1>
+    
+    <!-- Instructions -->
+    <div class="alert alert-info mb-4">
+        <h5><i class="fas fa-info-circle me-2"></i>Add Food to Your Order</h5>
+        <p class="mb-0">Select the quantity for each item you want to order. When you're done, click "Place Food Order" at the bottom of the page.</p>
+    </div>
+    
+    <form method="POST">
+        <!-- Category Nav Tabs -->
+        <ul class="nav nav-tabs mb-4" id="menuTabs" role="tablist">
+            {% for category in categories %}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {% if loop.first %}active{% endif %}" 
+                        id="tab-{{ category|lower|replace(' ', '-') }}" 
+                        data-bs-toggle="tab" 
+                        data-bs-target="#menu-{{ category|lower|replace(' ', '-') }}" 
+                        type="button" 
+                        role="tab" 
+                        aria-controls="menu-{{ category|lower|replace(' ', '-') }}" 
+                        aria-selected="{% if loop.first %}true{% else %}false{% endif %}">
+                    {{ category }}
+                </button>
+            </li>
+            {% endfor %}
+        </ul>
+        
+        <!-- Tab Content -->
+        <div class="tab-content" id="menuTabContent">
+            {% for category in categories %}
+            <div class="tab-pane fade {% if loop.first %}show active{% endif %}" 
+                 id="menu-{{ category|lower|replace(' ', '-') }}" 
+                 role="tabpanel" 
+                 aria-labelledby="tab-{{ category|lower|replace(' ', '-') }}">
+                
+                {% for cuisine, items in menu_by_category[category].items() %}
+                <div class="mb-4">
+                    <h3 class="category-heading">{{ cuisine }}</h3>
+                    <div class="row g-4 mt-3">
+                        {% for item in items %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100 menu-item">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ item.name }}</h5>
+                                    <p class="card-text text-muted">{{ item.description }}</p>
+                                    <p class="card-text text-primary fw-bold">₹{{ item.price }}</p>
+                                    <div class="d-flex align-items-center mt-3">
+                                        <div class="input-group quantity-control">
+                                            <button class="btn btn-outline-secondary decrement-btn" type="button">-</button>
+                                            <input type="number" class="form-control text-center" name="item_{{ item.id }}" value="0" min="0" max="10">
+                                            <button class="btn btn-outline-secondary increment-btn" type="button">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="d-grid gap-2 col-md-6 mx-auto mt-5">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-utensils me-2"></i>Place Food Order
+            </button>
+            <a href="{{ url_for('generate_final_bill') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-receipt me-2"></i>Skip Food and Generate Bill
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Quantity increment/decrement buttons
+    document.querySelectorAll('.increment-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const input = this.parentNode.querySelector('input');
+            const value = parseInt(input.value);
+            if (value < parseInt(input.max)) {
+                input.value = value + 1;
+            }
+        });
+    });
+    
+    document.querySelectorAll('.decrement-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const input = this.parentNode.querySelector('input');
+            const value = parseInt(input.value);
+            if (value > parseInt(input.min)) {
+                input.value = value - 1;
+            }
+        });
+    });
+</script>
+{% endblock %}

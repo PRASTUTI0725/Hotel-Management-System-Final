@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}Hotel Haven - Admin Panel{% endblock %}
+
+{% block head_extra %}
+<style>
+    .stat-card {
+        transition: all 0.3s;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    .stat-icon {
+        font-size: 3rem;
+        line-height: 1;
+    }
+    .booking-list {
+        max-height: 600px;
+        overflow-y: auto;
+    }
+    .badge-room {
+        font-size: 0.8rem;
+        padding: 5px 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h1>
+    
+    <!-- Dashboard Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Total Rooms</h5>
+                            <h2 class="mb-0">{{ total_rooms }}</h2>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-hotel"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Available Rooms</h5>
+                            <h2 class="mb-0">{{ total_available }}</h2>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Booked Rooms</h5>
+                            <h2 class="mb-0">{{ total_booked }}</h2>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-door-closed"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Occupancy Rate</h5>
+                            <h2 class="mb-0">{{ '%0.1f'| format((total_booked / total_rooms * 100) if total_rooms > 0 else 0) }}%</h2>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Room Type Stats -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0"><i class="fas fa-bed me-2"></i>Room Statistics by Type</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for room_type, stats in room_stats.items() %}
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ room_type }}</h5>
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <span class="text-muted">Total:</span>
+                                    <span class="badge bg-primary">{{ stats.total }}</span>
+                                </div>
+                                <div class="col">
+                                    <span class="text-muted">Booked:</span>
+                                    <span class="badge bg-danger">{{ stats.booked }}</span>
+                                </div>
+                                <div class="col">
+                                    <span class="text-muted">Available:</span>
+                                    <span class="badge bg-success">{{ stats.available }}</span>
+                                </div>
+                            </div>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-danger" role="progressbar" 
+                                    style="width: {{ stats.occupancy_rate }}%;" 
+                                    aria-valuenow="{{ stats.occupancy_rate }}" 
+                                    aria-valuemin="0" 
+                                    aria-valuemax="100">
+                                    {{ '%0.1f'| format(stats.occupancy_rate) }}%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="mb-4">
+        <a href="{{ url_for('occupancy_report') }}" class="btn btn-primary">
+            <i class="fas fa-file-alt me-2"></i>Generate Occupancy Report
+        </a>
+    </div>
+    
+    <!-- Bookings Table -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0"><i class="fas fa-list me-2"></i>Current Bookings</h4>
+        </div>
+        <div class="card-body booking-list">
+            {% if customers %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Room Type</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in customers %}
+                        <tr>
+                            <td>{{ customer.booking_id }}</td>
+                            <td>{{ customer.name }}</td>
+                            <td>{{ customer.phone }}</td>
+                            <td>
+                                <span class="badge {% if customer.room_type == 'Single' %}bg-info{% elif customer.room_type == 'Double' %}bg-primary{% else %}bg-warning{% endif %} badge-room">
+                                    {{ customer.room_type }}
+                                </span>
+                            </td>
+                            <td>{{ customer.check_in_date }}</td>
+                            <td>{{ customer.check_out_date }}</td>
+                            <td>{{ customer.duration }} night(s)</td>
+                            <td>
+                                {% if customer.paid %}
+                                <span class="badge bg-success">Paid</span>
+                                {% else %}
+                                <span class="badge bg-danger">Unpaid</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if customer.paid %}
+                                    <a href="{{ url_for('mark_as_unpaid', booking_id=customer.booking_id) }}" class="btn btn-outline-warning" title="Mark as Unpaid">
+                                        <i class="fas fa-times-circle"></i>
+                                    </a>
+                                    {% else %}
+                                    <a href="{{ url_for('mark_as_paid', booking_id=customer.booking_id) }}" class="btn btn-outline-success" title="Mark as Paid">
+                                        <i class="fas fa-check-circle"></i>
+                                    </a>
+                                    {% endif %}
+                                    <a href="{{ url_for('delete_booking', booking_id=customer.booking_id) }}" class="btn btn-outline-danger" title="Delete Booking" onclick="return confirm('Are you sure you want to delete this booking?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No bookings found.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

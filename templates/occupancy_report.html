@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}Hotel Haven - Occupancy Report{% endblock %}
+
+{% block head_extra %}
+<style>
+    .chart-container {
+        height: 400px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4"><i class="fas fa-chart-bar me-2"></i>Occupancy Report</h1>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Select Date Range</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST" class="row g-3">
+                <div class="col-md-5">
+                    <label for="start_date" class="form-label">Start Date</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" required>
+                </div>
+                <div class="col-md-5">
+                    <label for="end_date" class="form-label">End Date</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" required>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Generate Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    {% if report_generated %}
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Occupancy Report: {{ start_date }} to {{ end_date }}</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-7">
+                    <div class="chart-container">
+                        <canvas id="occupancyChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Room Type</th>
+                                    <th>Total Rooms</th>
+                                    <th>Booked</th>
+                                    <th>Occupancy</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for room_type, data in occupancy_data.items() %}
+                                <tr>
+                                    <td>{{ room_type }}</td>
+                                    <td>{{ data.total_rooms }}</td>
+                                    <td>{{ data.booked_rooms }}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" role="progressbar" 
+                                                style="width: {{ data.occupancy_rate }}%;" 
+                                                aria-valuenow="{{ data.occupancy_rate }}" 
+                                                aria-valuemin="0" 
+                                                aria-valuemax="100">
+                                                {{ '%0.1f'| format(data.occupancy_rate) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <button class="btn btn-outline-secondary" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i>Print Report
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if report_generated %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('occupancyChart').getContext('2d');
+        
+        // Prepare data from the template
+        const roomTypes = [{% for room_type in occupancy_data %}'{{ room_type }}',{% endfor %}];
+        const occupancyRates = [{% for room_type, data in occupancy_data.items() %}{{ data.occupancy_rate }},{% endfor %}];
+        const bookedRooms = [{% for room_type, data in occupancy_data.items() %}{{ data.booked_rooms }},{% endfor %}];
+        const availableRooms = [{% for room_type, data in occupancy_data.items() %}{{ data.total_rooms - data.booked_rooms }},{% endfor %}];
+        
+        // Create chart
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: roomTypes,
+                datasets: [
+                    {
+                        label: 'Booked',
+                        data: bookedRooms,
+                        backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Available',
+                        data: availableRooms,
+                        backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                        borderColor: 'rgba(25, 135, 84, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        stacked: true,
+                        title: {
+                            display: true,
+                            text: 'Room Type'
+                        }
+                    },
+                    y: {
+                        stacked: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Rooms'
+                        },
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Room Occupancy by Type',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

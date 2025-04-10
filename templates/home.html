@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Hotel Haven - Home{% endblock %}
+{% block title %}Hotel Grandiose - Home{% endblock %}
 
 {% block head_extra %}
 <style>
@@ -36,7 +36,7 @@
     <div class="carousel-inner rounded shadow">
         {% for room_type in room_types %}
         <div class="carousel-item {% if loop.first %}active{% endif %}">
-            <img src="https://source.unsplash.com/1600x900/?hotel,{{ room_type.type|lower|replace(' ', '') }},room" 
+            <img src="{{ url_for('static', filename='images/rooms/' + room_type.type|lower|replace(' ', '') + '/placeholder.svg') }}" 
                  class="d-block w-100" 
                  alt="{{ room_type.type }}">
             <div class="carousel-caption">

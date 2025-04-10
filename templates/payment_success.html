@@ -1,6 +1,63 @@
 {% extends 'base.html' %}
 
-{% block title %}Hotel Haven - Payment Success{% endblock %}
+{% block title %}Hotel Grandiose - Payment Success{% endblock %}
+
+{% block head_extra %}
+<style>
+    @media print {
+        nav, footer, .no-print {
+            display: none !important;
+        }
+        
+        body {
+            font-size: 12pt;
+            color: #000;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        .card {
+            border: 1px solid #ddd;
+            box-shadow: none !important;
+        }
+        
+        .card-header {
+            background-color: #f8f9fa !important;
+            color: #000 !important;
+        }
+        
+        .card-header h3:before {
+            content: "Hotel Grandiose - ";
+            font-weight: bold;
+        }
+        
+        .receipt-logo {
+            display: block !important;
+            text-align: center;
+            font-size: 24pt;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th, .table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+    }
+    
+    .receipt-logo {
+        display: none;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -11,6 +68,7 @@
                     <h3 class="mb-0"><i class="fas fa-check-circle me-2"></i>Payment Successful</h3>
                 </div>
                 <div class="card-body">
+                    <div class="receipt-logo">Hotel Grandiose</div>
                     <div class="text-center mb-4">
                         <div class="display-1 text-success">
                             <i class="fas fa-check-circle"></i>

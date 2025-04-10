@@ -24,44 +24,46 @@
 
 {% block content %}
 <!-- Hero Carousel Section -->
-<div id="roomCarousel" class="carousel slide carousel-fade mb-5" data-bs-ride="carousel" data-interval="5000">
+<div id="hotelCarousel" class="carousel slide carousel-fade mb-5" data-bs-ride="carousel" data-interval="5000">
     <div class="carousel-indicators">
-        {% for room_type in room_types %}
-        <button type="button" data-bs-target="#roomCarousel" data-bs-slide-to="{{ loop.index0 }}" 
-                class="{% if loop.first %}active{% endif %}" 
-                aria-current="{% if loop.first %}true{% endif %}" 
-                aria-label="{{ room_type.type }}"></button>
-        {% endfor %}
+        <button type="button" data-bs-target="#hotelCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Hotel Exterior"></button>
+        <button type="button" data-bs-target="#hotelCarousel" data-bs-slide-to="1" aria-label="Hotel Lobby"></button>
+        <button type="button" data-bs-target="#hotelCarousel" data-bs-slide-to="2" aria-label="Swimming Pool"></button>
+        <button type="button" data-bs-target="#hotelCarousel" data-bs-slide-to="3" aria-label="Fitness Center"></button>
+        <button type="button" data-bs-target="#hotelCarousel" data-bs-slide-to="4" aria-label="Deluxe Room"></button>
     </div>
     <div class="carousel-inner rounded shadow">
-        {% for room_type in room_types %}
-        <div class="carousel-item {% if loop.first %}active{% endif %}">
-            <img src="{{ url_for('static', filename='images/rooms/' + room_type.type|lower|replace(' ', '') + '/placeholder.svg') }}" 
+        <div class="carousel-item active">
+            <img src="{{ url_for('static', filename='images/hotel/exterior.svg') }}" 
                  class="d-block w-100" 
-                 alt="{{ room_type.type }}">
-            <div class="carousel-caption">
-                <div class="bg-dark bg-opacity-50 p-3 rounded">
-                    <h2>{{ room_type.type }}</h2>
-                    <p>{{ room_type.description }}</p>
-                    <div class="d-flex justify-content-center gap-2">
-                        <span class="badge bg-primary fs-6 mb-2">₹{{ room_type.rate }}/night</span>
-                        {% if room_type.available_rooms > 0 %}
-                            <span class="badge bg-success fs-6 mb-2">{{ room_type.available_rooms }} Available</span>
-                        {% else %}
-                            <span class="badge bg-danger fs-6 mb-2">Fully Booked</span>
-                        {% endif %}
-                    </div>
-                    <a href="{{ url_for('book_room') }}" class="btn btn-outline-light mt-2">Book Now</a>
-                </div>
-            </div>
+                 alt="Hotel Exterior">
         </div>
-        {% endfor %}
+        <div class="carousel-item">
+            <img src="{{ url_for('static', filename='images/hotel/lobby.svg') }}" 
+                 class="d-block w-100" 
+                 alt="Hotel Lobby">
+        </div>
+        <div class="carousel-item">
+            <img src="{{ url_for('static', filename='images/amenities/pool.svg') }}" 
+                 class="d-block w-100" 
+                 alt="Swimming Pool">
+        </div>
+        <div class="carousel-item">
+            <img src="{{ url_for('static', filename='images/amenities/gym.svg') }}" 
+                 class="d-block w-100" 
+                 alt="Fitness Center">
+        </div>
+        <div class="carousel-item">
+            <img src="{{ url_for('static', filename='images/rooms/deluxe/room.svg') }}" 
+                 class="d-block w-100" 
+                 alt="Deluxe Room">
+        </div>
     </div>
-    <button class="carousel-control-prev" type="button" data-bs-target="#roomCarousel" data-bs-slide="prev">
+    <button class="carousel-control-prev" type="button" data-bs-target="#hotelCarousel" data-bs-slide="prev">
         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
         <span class="visually-hidden">Previous</span>
     </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#roomCarousel" data-bs-slide="next">
+    <button class="carousel-control-next" type="button" data-bs-target="#hotelCarousel" data-bs-slide="next">
         <span class="carousel-control-next-icon" aria-hidden="true"></span>
         <span class="visually-hidden">Next</span>
     </button>

@@ -213,6 +213,12 @@ def send_email(to_email, subject, body_html):
 def home():
     # Get room types for the carousel
     room_types = RoomType.query.all()
+    
+    # Get actual available room counts
+    for room_type in room_types:
+        available_count = Room.query.filter_by(room_type_id=room_type.id, is_booked=False).count()
+        room_type.available_rooms = available_count
+        
     return render_template('home.html', room_types=room_types)
 
 @app.route('/book_room', methods=['GET', 'POST'])

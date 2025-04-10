@@ -1,19 +1,50 @@
-// Carousel configuration
+/**
+ * Room Image Carousel functionality
+ */
 document.addEventListener('DOMContentLoaded', function() {
-    const carouselElement = document.getElementById('roomCarousel');
-    
-    if (carouselElement) {
-        // Create a Bootstrap carousel instance
-        const carousel = new bootstrap.Carousel(carouselElement, {
-            interval: 5000,  // Change slides every 5 seconds
-            wrap: true,      // Loop back to first slide
-            ride: 'carousel' // Auto-play
+    // Initialize all carousels with data-interval
+    document.querySelectorAll('.carousel').forEach(carousel => {
+        const interval = carousel.getAttribute('data-interval') || 5000;
+        
+        // Create Bootstrap carousel instance with custom interval
+        const carouselInstance = new bootstrap.Carousel(carousel, {
+            interval: parseInt(interval),
+            wrap: true,
+            touch: true
         });
         
-        // You can add additional event listeners or customizations here
-        carouselElement.addEventListener('slide.bs.carousel', function (event) {
-            // Actions to take when slide changes
-            // console.log('Sliding to index', event.to);
+        // Control buttons
+        const prevButton = carousel.querySelector('.carousel-control-prev');
+        const nextButton = carousel.querySelector('.carousel-control-next');
+        
+        if (prevButton) {
+            prevButton.addEventListener('click', function() {
+                carouselInstance.prev();
+            });
+        }
+        
+        if (nextButton) {
+            nextButton.addEventListener('click', function() {
+                carouselInstance.next();
+            });
+        }
+        
+        // Pause on hover
+        carousel.addEventListener('mouseenter', function() {
+            carouselInstance.pause();
         });
-    }
+        
+        carousel.addEventListener('mouseleave', function() {
+            carouselInstance.cycle();
+        });
+        
+        // Handle indicator clicks
+        const indicators = carousel.querySelectorAll('[data-bs-slide-to]');
+        indicators.forEach(indicator => {
+            indicator.addEventListener('click', function() {
+                const slideIndex = this.getAttribute('data-bs-slide-to');
+                carouselInstance.to(parseInt(slideIndex));
+            });
+        });
+    });
 });

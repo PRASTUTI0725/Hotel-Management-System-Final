@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Hotel Haven - Occupancy Report{% endblock %}
+{% block title %}Hotel Grandiose - Occupancy Report{% endblock %}
 
 {% block head_extra %}
 <style>
@@ -18,24 +18,6 @@
     }
     .report-section {
         margin-top: 30px;
-    }
-    .room-detail {
-        margin-bottom: 15px;
-        padding: 10px;
-        border-radius: 8px;
-    }
-    .room-detail:hover {
-        background-color: var(--bs-light);
-    }
-    .room-number {
-        font-size: 1.2rem;
-        font-weight: 600;
-    }
-    .room-status-available {
-        color: var(--bs-success);
-    }
-    .room-status-booked {
-        color: var(--bs-danger);
     }
     .summary-title {
         margin-bottom: 20px;
@@ -108,100 +90,58 @@
     <div class="report-section">
         <h3 class="summary-title">Occupancy by Room Type</h3>
         
-        <!-- Room Type Chart -->
-        <div class="row mb-4">
-            <div class="col-md-7">
-                <div class="chart-container">
-                    <canvas id="roomTypeChart"></canvas>
-                </div>
+        <!-- Room Type Table -->
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Room Type Analysis</h5>
             </div>
-            <div class="col-md-5">
-                <div class="card">
-                    <div class="card-header bg-dark text-white">
-                        <h5 class="mb-0">Room Type Analysis</h5>
-                    </div>
-                    <div class="card-body">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Room Type</th>
-                                    <th>Occupancy</th>
-                                    <th>Revenue</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for room_type, data in room_type_occupancy.items() %}
-                                <tr>
-                                    <td>{{ room_type }}</td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="progress flex-grow-1 me-2" style="height: 8px;">
-                                                <div class="progress-bar bg-primary" 
-                                                    role="progressbar" 
-                                                    style="width: {{ data.occupancy_rate }}%;" 
-                                                    aria-valuenow="{{ data.occupancy_rate }}" 
-                                                    aria-valuemin="0" 
-                                                    aria-valuemax="100">
-                                                </div>
-                                            </div>
-                                            <span>{{ '%0.1f'| format(data.occupancy_rate) }}%</span>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Room Type</th>
+                                <th>Total Rooms</th>
+                                <th>Booked Rooms</th>
+                                <th>Available Rooms</th>
+                                <th>Occupancy Rate</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for room_type, data in room_type_occupancy.items() %}
+                            <tr>
+                                <td>{{ room_type }}</td>
+                                <td>{{ data.total }}</td>
+                                <td>{{ data.total - (data.total * (100 - data.occupancy_rate) / 100) | int }}</td>
+                                <td>{{ (data.total * (100 - data.occupancy_rate) / 100) | int }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-primary" 
+                                            role="progressbar" 
+                                            style="width: {{ data.occupancy_rate }}%;" 
+                                            aria-valuenow="{{ data.occupancy_rate }}" 
+                                            aria-valuemin="0" 
+                                            aria-valuemax="100">
+                                            {{ '%0.1f'| format(data.occupancy_rate) }}%
                                         </div>
-                                    </td>
-                                    <td>₹{{ '%0.2f'| format(data.revenue) }}</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                                    </div>
+                                </td>
+                                <td>₹{{ '%0.2f'| format(data.revenue) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
-        
-        <!-- Daily Occupancy -->
-        <h3 class="summary-title">Daily Occupancy Rate</h3>
-        <div class="chart-container">
-            <canvas id="dailyOccupancyChart"></canvas>
         </div>
     </div>
     
-    <!-- Room Details -->
+    <!-- Simple Bar Chart -->
     <div class="report-section">
-        <h3 class="summary-title">Room Details</h3>
-        <div class="row">
-            {% for room_type, rooms in room_details.items() %}
-            <div class="col-md-6 mb-4">
-                <div class="card">
-                    <div class="card-header bg-dark text-white">
-                        <h5 class="mb-0">{{ room_type }}</h5>
-                    </div>
-                    <div class="card-body">
-                        {% for room in rooms %}
-                        <div class="room-detail d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="room-number">{{ room.room_number }}</span>
-                                <br>
-                                <small class="text-muted">{{ '%0.1f'| format(room.occupancy_rate) }}% occupied</small>
-                            </div>
-                            <div>
-                                <div class="progress" style="width: 100px; height: 10px;">
-                                    <div class="progress-bar bg-primary" 
-                                        role="progressbar" 
-                                        style="width: {{ room.occupancy_rate }}%;" 
-                                        aria-valuenow="{{ room.occupancy_rate }}" 
-                                        aria-valuemin="0" 
-                                        aria-valuemax="100">
-                                    </div>
-                                </div>
-                                <small class="{% if room.is_booked %}room-status-booked{% else %}room-status-available{% endif %}">
-                                    {% if room.is_booked %}Currently Booked{% else %}Currently Available{% endif %}
-                                </small>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
+        <h3 class="summary-title">Room Type Occupancy Chart</h3>
+        <div class="chart-container">
+            <canvas id="roomTypeChart"></canvas>
         </div>
     </div>
     
@@ -277,51 +217,6 @@
                     title: {
                         display: true,
                         text: 'Occupancy Rate by Room Type',
-                        font: {
-                            size: 16
-                        }
-                    }
-                }
-            }
-        }
-    );
-    
-    // Daily Occupancy Chart
-    const dailyOccupancyChart = new Chart(
-        document.getElementById('dailyOccupancyChart'),
-        {
-            type: 'line',
-            data: {
-                labels: [{% for date, rate in daily_occupancy.items() %}'{{ date }}',{% endfor %}],
-                datasets: [
-                    {
-                        label: 'Daily Occupancy Rate',
-                        data: [{% for date, rate in daily_occupancy.items() %}{{ rate }},{% endfor %}],
-                        fill: true,
-                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                        borderColor: 'rgba(75, 192, 192, 1)',
-                        tension: 0.4
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
-                        ticks: {
-                            callback: function(value) {
-                                return value + '%';
-                            }
-                        }
-                    }
-                },
-                plugins: {
-                    title: {
-                        display: true,
-                        text: 'Occupancy Rate by Date',
                         font: {
                             size: 16
                         }

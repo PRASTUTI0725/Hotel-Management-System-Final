@@ -72,8 +72,8 @@
     <div class="container">
         <div class="row">
             <div class="col-lg-8 mx-auto text-center">
-                <h1 class="display-4 mb-4">Welcome to Hotel Haven</h1>
-                <p class="lead mb-4">Experience luxury and comfort at Hotel Haven. Our hotel offers the perfect blend of elegance, modern amenities, and warm hospitality to make your stay memorable.</p>
+                <h1 class="display-4 mb-4">Welcome to Hotel Grandiose</h1>
+                <p class="lead mb-4">Experience luxury and comfort at Hotel Grandiose. Our hotel offers the perfect blend of elegance, modern amenities, and warm hospitality to make your stay memorable.</p>
                 <a href="{{ url_for('book_room') }}" class="btn btn-primary btn-lg px-4 me-2">Book Now</a>
                 <a href="#services" class="btn btn-outline-secondary btn-lg px-4">Explore Services</a>
             </div>
@@ -103,62 +103,81 @@
 </section>
 
 <!-- Features Section -->
-<section id="services" class="py-5">
+<section id="services" class="py-5 bg-light">
     <div class="container">
-        <h2 class="text-center mb-5">Our Amenities</h2>
-        <div class="row g-4">
+        <div class="row align-items-center">
             <div class="col-md-4">
-                <div class="text-center">
-                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
+                <h2 class="mb-4">Our Amenities</h2>
+                <div class="feature-item d-flex align-items-start mb-4">
+                    <div class="feature-icon bg-primary bg-gradient text-white me-3">
                         <i class="fas fa-utensils"></i>
                     </div>
-                    <h3>Fine Dining</h3>
-                    <p>Enjoy a wide variety of delicious Indian and international cuisine at our restaurant.</p>
+                    <div>
+                        <h3>Fine Dining</h3>
+                        <p>Enjoy a wide variety of delicious Indian and international cuisine at our restaurant.</p>
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="text-center">
-                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
+                <div class="feature-item d-flex align-items-start mb-4">
+                    <div class="feature-icon bg-primary bg-gradient text-white me-3">
                         <i class="fas fa-wifi"></i>
                     </div>
-                    <h3>Free Wi-Fi</h3>
-                    <p>Stay connected with high-speed internet access throughout the hotel.</p>
+                    <div>
+                        <h3>Free Wi-Fi</h3>
+                        <p>Stay connected with high-speed internet access throughout the hotel.</p>
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="text-center">
-                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
+                <div class="feature-item d-flex align-items-start">
+                    <div class="feature-icon bg-primary bg-gradient text-white me-3">
                         <i class="fas fa-swimming-pool"></i>
                     </div>
-                    <h3>Swimming Pool</h3>
-                    <p>Relax and refresh in our beautiful swimming pool with a stunning view.</p>
+                    <div>
+                        <h3>Swimming Pool</h3>
+                        <p>Relax and refresh in our beautiful swimming pool with a stunning view.</p>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="text-center">
-                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
-                        <i class="fas fa-dumbbell"></i>
+            <div class="col-md-1"></div>
+            <div class="col-md-7">
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon bg-primary bg-gradient text-white me-3">
+                                        <i class="fas fa-dumbbell"></i>
+                                    </div>
+                                    <h3 class="mb-0">Fitness Center</h3>
+                                </div>
+                                <p>Keep up with your fitness routine in our state-of-the-art gymnasium with modern equipment.</p>
+                            </div>
+                        </div>
                     </div>
-                    <h3>Fitness Center</h3>
-                    <p>Keep up with your fitness routine in our state-of-the-art gymnasium.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="text-center">
-                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
-                        <i class="fas fa-spa"></i>
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon bg-primary bg-gradient text-white me-3">
+                                        <i class="fas fa-spa"></i>
+                                    </div>
+                                    <h3 class="mb-0">Spa & Wellness</h3>
+                                </div>
+                                <p>Indulge in rejuvenating spa treatments and therapies for complete relaxation during your stay.</p>
+                            </div>
+                        </div>
                     </div>
-                    <h3>Spa & Wellness</h3>
-                    <p>Indulge in rejuvenating spa treatments and therapies for complete relaxation.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="text-center">
-                    <div class="feature-icon bg-primary bg-gradient text-white mx-auto">
-                        <i class="fas fa-concierge-bell"></i>
+                    <div class="col-md-12">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon bg-primary bg-gradient text-white me-3">
+                                        <i class="fas fa-concierge-bell"></i>
+                                    </div>
+                                    <h3 class="mb-0">24/7 Room Service</h3>
+                                </div>
+                                <p>Our dedicated staff is available around the clock to cater to all your needs during your stay, ensuring a comfortable and pleasant experience.</p>
+                            </div>
+                        </div>
                     </div>
-                    <h3>Room Service</h3>
-                    <p>24/7 room service to cater to all your needs during your stay.</p>
                 </div>
             </div>
         </div>

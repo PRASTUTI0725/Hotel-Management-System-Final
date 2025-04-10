@@ -1,16 +1,80 @@
 <svg width="1200" height="800" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#2C3E50;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#4CA1AF;stop-opacity:1" />
+    <linearGradient id="floorGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E0C3A0;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#D4A76A;stop-opacity:1" />
     </linearGradient>
+    <linearGradient id="wallGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#F5F5F5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#E8E8E8;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="chandGradient" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+      <stop offset="0%" style="stop-color:#FFF9C4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFE082;stop-opacity:0" />
+    </radialGradient>
   </defs>
-  <rect width="100%" height="100%" fill="url(#grad1)"/>
-  <g fill="white" opacity="0.8">
-    <circle cx="150" cy="100" r="40"/>
-    <circle cx="1050" cy="700" r="60"/>
-    <circle cx="900" cy="200" r="30"/>
-    <circle cx="300" cy="600" r="50"/>
-  </g>
-  <text x="50%" y="50%" font-family="Arial" font-size="48" text-anchor="middle" fill="white" font-weight="bold">Elegant Hotel Lobby</text>
+  
+  <!-- Background wall -->
+  <rect width="1200" height="800" fill="url(#wallGradient)"/>
+  
+  <!-- Floor -->
+  <polygon points="0,500 1200,500 1200,800 0,800" fill="url(#floorGradient)"/>
+  
+  <!-- Ceiling -->
+  <rect x="0" y="0" width="1200" height="120" fill="#EEEEEE"/>
+  
+  <!-- Reception desk -->
+  <rect x="800" y="400" width="300" height="100" rx="5" fill="#8D6E63"/>
+  <rect x="800" y="480" width="300" height="20" fill="#5D4037"/>
+  <rect x="810" y="410" width="280" height="70" rx="3" fill="#A1887F"/>
+  <rect x="840" y="425" width="80" height="40" fill="#D7CCC8"/>
+  <text x="950" y="450" font-family="Arial" font-size="18" text-anchor="middle" fill="#3E2723">RECEPTION</text>
+  
+  <!-- Chandelier -->
+  <circle cx="600" cy="120" r="150" fill="url(#chandGradient)" opacity="0.7"/>
+  <path d="M600,0 L600,120 M570,0 L570,120 M630,0 L630,120" stroke="#CFD8DC" stroke-width="3"/>
+  
+  <circle cx="600" cy="150" r="30" fill="#B0BEC5" stroke="#78909C" stroke-width="2"/>
+  <!-- Chandelier arms -->
+  <path d="M600,150 L550,200 M600,150 L650,200 M600,150 L530,180 M600,150 L670,180 M600,150 L580,210 M600,150 L620,210" stroke="#90A4AE" stroke-width="2"/>
+  <!-- Chandelier lights -->
+  <circle cx="550" cy="200" r="8" fill="#FFF9C4" stroke="#FFE082" stroke-width="1"/>
+  <circle cx="650" cy="200" r="8" fill="#FFF9C4" stroke="#FFE082" stroke-width="1"/>
+  <circle cx="530" cy="180" r="8" fill="#FFF9C4" stroke="#FFE082" stroke-width="1"/>
+  <circle cx="670" cy="180" r="8" fill="#FFF9C4" stroke="#FFE082" stroke-width="1"/>
+  <circle cx="580" cy="210" r="8" fill="#FFF9C4" stroke="#FFE082" stroke-width="1"/>
+  <circle cx="620" cy="210" r="8" fill="#FFF9C4" stroke="#FFE082" stroke-width="1"/>
+  
+  <!-- Seating area -->
+  <!-- Sofa 1 -->
+  <rect x="150" y="550" width="180" height="80" rx="10" fill="#1A237E"/>
+  <rect x="150" y="550" width="180" height="20" rx="10" fill="#303F9F"/>
+  <rect x="150" y="550" width="20" height="80" rx="10" fill="#303F9F"/>
+  <rect x="310" y="550" width="20" height="80" rx="10" fill="#303F9F"/>
+  
+  <!-- Sofa 2 -->
+  <rect x="380" y="550" width="180" height="80" rx="10" fill="#1A237E"/>
+  <rect x="380" y="550" width="180" height="20" rx="10" fill="#303F9F"/>
+  <rect x="380" y="550" width="20" height="80" rx="10" fill="#303F9F"/>
+  <rect x="540" y="550" width="20" height="80" rx="10" fill="#303F9F"/>
+  
+  <!-- Coffee table -->
+  <ellipse cx="340" cy="680" width="250" height="60" fill="#5D4037"/>
+  <ellipse cx="340" cy="677" width="230" height="50" fill="#795548"/>
+  
+  <!-- Plants -->
+  <rect x="50" y="500" width="50" height="100" fill="#795548"/>
+  <ellipse cx="75" cy="500" rx="50" ry="30" fill="#388E3C"/>
+  <ellipse cx="75" cy="490" rx="45" ry="25" fill="#43A047"/>
+  <ellipse cx="75" cy="480" rx="40" ry="20" fill="#4CAF50"/>
+  
+  <rect x="650" y="500" width="50" height="100" fill="#795548"/>
+  <ellipse cx="675" cy="500" rx="50" ry="30" fill="#388E3C"/>
+  <ellipse cx="675" cy="490" rx="45" ry="25" fill="#43A047"/>
+  <ellipse cx="675" cy="480" rx="40" ry="20" fill="#4CAF50"/>
+  
+  <!-- Hotel Logo -->
+  <rect x="250" y="200" width="400" height="120" rx="20" fill="#0D47A1"/>
+  <text x="450" y="275" font-family="Arial" font-size="48" font-weight="bold" text-anchor="middle" fill="#FFFFFF">HOTEL GRANDIOSE</text>
+  <text x="450" y="315" font-family="Arial" font-size="18" text-anchor="middle" fill="#FFFFFF">WELCOME TO LUXURY</text>
 </svg>

@@ -1,34 +1,55 @@
 <svg width="1200" height="800" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#3498DB;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#2C3E50;stop-opacity:1" />
+    <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4A00E0;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8E2DE2;stop-opacity:1" />
     </linearGradient>
   </defs>
-  <rect width="100%" height="100%" fill="url(#grad1)"/>
+  <rect width="100%" height="100%" fill="url(#skyGradient)"/>
+  
+  <!-- Ground -->
+  <rect x="0" y="600" width="1200" height="200" fill="#2C3E50"/>
+  
   <!-- Hotel Building -->
-  <rect x="300" y="200" width="600" height="500" fill="#34495E" stroke="white" stroke-width="2"/>
+  <rect x="300" y="150" width="600" height="450" fill="#ECF0F1" stroke="#BDC3C7" stroke-width="5"/>
+  
+  <!-- Hotel Entrance -->
+  <rect x="500" y="450" width="200" height="150" fill="#2C3E50"/>
+  <rect x="540" y="470" width="120" height="130" fill="#3498DB"/>
+  
   <!-- Windows -->
-  <g fill="#F1C40F">
-    <rect x="350" y="250" width="60" height="80"/>
-    <rect x="450" y="250" width="60" height="80"/>
-    <rect x="550" y="250" width="60" height="80"/>
-    <rect x="650" y="250" width="60" height="80"/>
-    <rect x="750" y="250" width="60" height="80"/>
+  <g fill="#3498DB">
+    <!-- First row -->
+    <rect x="350" y="200" width="80" height="80" />
+    <rect x="460" y="200" width="80" height="80" />
+    <rect x="570" y="200" width="80" height="80" />
+    <rect x="680" y="200" width="80" height="80" />
+    <rect x="790" y="200" width="80" height="80" />
     
-    <rect x="350" y="350" width="60" height="80"/>
-    <rect x="450" y="350" width="60" height="80"/>
-    <rect x="550" y="350" width="60" height="80"/>
-    <rect x="650" y="350" width="60" height="80"/>
-    <rect x="750" y="350" width="60" height="80"/>
-    
-    <rect x="350" y="450" width="60" height="80"/>
-    <rect x="450" y="450" width="60" height="80"/>
-    <rect x="550" y="450" width="60" height="80"/>
-    <rect x="650" y="450" width="60" height="80"/>
-    <rect x="750" y="450" width="60" height="80"/>
+    <!-- Second row -->
+    <rect x="350" y="310" width="80" height="80" />
+    <rect x="460" y="310" width="80" height="80" />
+    <rect x="570" y="310" width="80" height="80" />
+    <rect x="680" y="310" width="80" height="80" />
+    <rect x="790" y="310" width="80" height="80" />
   </g>
-  <!-- Entrance -->
-  <rect x="500" y="600" width="200" height="100" fill="#E74C3C"/>
-  <text x="50%" y="10%" font-family="Arial" font-size="48" text-anchor="middle" fill="white" font-weight="bold">Hotel Exterior View</text>
+  
+  <!-- Hotel Sign -->
+  <rect x="450" y="100" width="300" height="50" fill="#2C3E50" rx="10"/>
+  <text x="600" y="135" font-family="Arial" font-size="30" text-anchor="middle" fill="white">HOTEL GRANDIOSE</text>
+  
+  <!-- Stars -->
+  <g fill="white">
+    <circle cx="100" cy="100" r="2" />
+    <circle cx="200" cy="150" r="1" />
+    <circle cx="150" cy="250" r="1.5" />
+    <circle cx="1000" cy="100" r="2" />
+    <circle cx="1100" cy="200" r="1" />
+    <circle cx="950" cy="150" r="1.5" />
+    <circle cx="1050" cy="250" r="1" />
+  </g>
+  
+  <!-- Moon -->
+  <circle cx="1000" cy="150" r="50" fill="white" opacity="0.8"/>
+  <circle cx="980" cy="130" r="45" fill="url(#skyGradient)" opacity="0.8"/>
 </svg>

@@ -1,18 +1,97 @@
 <svg width="1200" height="800" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="poolGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#0099F7;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#2E8B57;stop-opacity:1" />
+    <linearGradient id="poolGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00B4DB;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0083B0;stop-opacity:1" />
     </linearGradient>
-    <radialGradient id="waterRipple" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-      <stop offset="0%" style="stop-color:#FFFFFF;stop-opacity:0.3" />
-      <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:0" />
-    </radialGradient>
+    <linearGradient id="deckGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#DDDDDD;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#BBBBBB;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#2980B9;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6DD5FA;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="mountainGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4B79A1;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#283E51;stop-opacity:1" />
+    </linearGradient>
+    <filter id="water-ripple">
+      <feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="2" result="turbulence" seed="1"/>
+      <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="15" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="water-sparkle">
+      <feTurbulence type="turbulence" baseFrequency="0.1" numOctaves="2" result="turbulence" seed="2"/>
+      <feSpecularLighting surfaceScale="10" specularConstant="0.5" specularExponent="20" lighting-color="#FFFFFF" in="turbulence" result="specularLighting">
+        <feDistantLight azimuth="3" elevation="100"/>
+      </feSpecularLighting>
+      <feComposite in="SourceGraphic" in2="specularLighting" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/>
+    </filter>
   </defs>
-  <rect width="100%" height="100%" fill="#1A2980"/>
-  <rect x="200" y="200" width="800" height="400" rx="20" ry="20" fill="url(#poolGrad)"/>
-  <ellipse cx="600" cy="400" rx="300" ry="150" fill="url(#waterRipple)"/>
-  <ellipse cx="400" cy="300" rx="50" ry="25" fill="url(#waterRipple)"/>
-  <ellipse cx="800" cy="500" rx="70" ry="35" fill="url(#waterRipple)"/>
-  <text x="50%" y="15%" font-family="Arial" font-size="48" text-anchor="middle" fill="white" font-weight="bold">Luxury Swimming Pool</text>
+  
+  <!-- Sky background -->
+  <rect width="100%" height="400" fill="url(#skyGradient)"/>
+  
+  <!-- Mountains -->
+  <polygon points="0,400 200,250 400,350 600,200 800,300 1000,230 1200,320 1200,400 0,400" fill="url(#mountainGradient)"/>
+  
+  <!-- Pool deck -->
+  <rect x="0" y="400" width="1200" height="400" fill="url(#deckGradient)"/>
+  
+  <!-- Swimming pool -->
+  <rect x="200" y="450" width="800" height="300" rx="20" ry="20" fill="url(#poolGradient)" filter="url(#water-ripple)"/>
+  
+  <!-- Water sparkles -->
+  <rect x="230" y="480" width="740" height="240" fill="transparent" filter="url(#water-sparkle)" opacity="0.3"/>
+  
+  <!-- Pool lanes -->
+  <rect x="250" y="500" width="700" height="2" fill="white" opacity="0.7"/>
+  <rect x="250" y="550" width="700" height="2" fill="white" opacity="0.7"/>
+  <rect x="250" y="600" width="700" height="2" fill="white" opacity="0.7"/>
+  <rect x="250" y="650" width="700" height="2" fill="white" opacity="0.7"/>
+  <rect x="250" y="700" width="700" height="2" fill="white" opacity="0.7"/>
+  
+  <!-- Pool steps -->
+  <rect x="200" y="450" width="40" height="300" fill="#BBBBBB"/>
+  <rect x="200" y="480" width="40" height="40" fill="#9CDBF9"/>
+  <rect x="200" y="530" width="40" height="40" fill="#9CDBF9"/>
+  <rect x="200" y="580" width="40" height="40" fill="#9CDBF9"/>
+  <rect x="200" y="630" width="40" height="40" fill="#9CDBF9"/>
+  <rect x="200" y="680" width="40" height="40" fill="#9CDBF9"/>
+  
+  <!-- Pool ladders -->
+  <rect x="950" y="420" width="10" height="60" fill="#EEEEEE"/>
+  <rect x="980" y="420" width="10" height="60" fill="#EEEEEE"/>
+  <rect x="950" y="450" width="40" height="5" fill="#EEEEEE"/>
+  <rect x="950" y="470" width="40" height="5" fill="#EEEEEE"/>
+  
+  <rect x="250" y="420" width="10" height="60" fill="#EEEEEE"/>
+  <rect x="280" y="420" width="10" height="60" fill="#EEEEEE"/>
+  <rect x="250" y="450" width="40" height="5" fill="#EEEEEE"/>
+  <rect x="250" y="470" width="40" height="5" fill="#EEEEEE"/>
+  
+  <!-- Deck chairs -->
+  <g transform="translate(1050, 500)">
+    <rect x="0" y="0" width="100" height="20" rx="5" fill="#03A9F4"/>
+    <rect x="0" y="0" width="100" height="150" rx="5" fill="#03A9F4" transform="rotate(20)"/>
+  </g>
+  
+  <g transform="translate(1050, 650)">
+    <rect x="0" y="0" width="100" height="20" rx="5" fill="#03A9F4"/>
+    <rect x="0" y="0" width="100" height="150" rx="5" fill="#03A9F4" transform="rotate(20)"/>
+  </g>
+  
+  <g transform="translate(50, 500)">
+    <rect x="0" y="0" width="100" height="20" rx="5" fill="#03A9F4"/>
+    <rect x="0" y="0" width="100" height="150" rx="5" fill="#03A9F4" transform="rotate(20)"/>
+  </g>
+  
+  <g transform="translate(50, 650)">
+    <rect x="0" y="0" width="100" height="20" rx="5" fill="#03A9F4"/>
+    <rect x="0" y="0" width="100" height="150" rx="5" fill="#03A9F4" transform="rotate(20)"/>
+  </g>
+  
+  <!-- Pool sign -->
+  <rect x="500" y="380" width="200" height="50" rx="10" fill="#03A9F4"/>
+  <text x="600" y="415" font-family="Arial" font-size="24" text-anchor="middle" fill="white">LUXURY POOL</text>
 </svg>

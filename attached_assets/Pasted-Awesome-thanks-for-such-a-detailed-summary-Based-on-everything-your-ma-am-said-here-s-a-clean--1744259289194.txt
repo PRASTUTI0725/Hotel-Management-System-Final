@@ -1,0 +1,43 @@
+Awesome, thanks for such a detailed summary! Based on everything your ma’am said, here's a **clean, clear and powerful prompt** you can copy-paste into Replit AI to get the most relevant changes:
+
+---
+
+### ✅ **Prompt for Replit AI**:
+
+> This project is a hotel booking management system. Please help me update it based on the following requirements given by my teacher:
+>
+> 1. **Slideshow of Room Images on Homepage**:  
+> Add a slideshow/slider at the start of the user interface that shows hotel room images automatically switching (carousel). The images should be relevant to different room types.
+>
+> 2. **Admin Panel Dashboard Updates**:  
+> - Display total number of rooms in the hotel.  
+> - Show number of rooms currently booked and currently vacant.  
+> - Show details for each booking, including:
+>   - Room type
+>   - From date – To date
+>   - Duration of stay
+>
+> 3. **Generate Occupancy Report**:  
+> - Create a report that shows the percentage occupancy for each room type (e.g., deluxe, standard, suite, etc.) from a selected date to another date.
+>
+> 4. **Make Phone Number the Primary Key**:  
+> - If the same person books again with the same phone number, retrieve all past booking details automatically.  
+> - Show a history log of all bookings made by that person (date, time, room type, etc.).
+>
+> 5. **Add Email Functionality**:  
+> - Take the guest’s email during booking.  
+> - After successful booking, automatically send a confirmation message to the given email address with booking details.
+>
+> 6. **Add Run-time Input Validation**:  
+> - In the name field, prevent entry of numbers. Show error like: `"Name should not contain numbers"`.  
+> - In the phone number field, prevent letters. Show error like: `"Phone number should only contain digits"`.
+>
+> 7. **Food Menu Improvements**:  
+> - Add 20–50 Indian food items with proper categories (e.g., North Indian, South Indian, Snacks, Beverages, etc.).  
+> - Make the food menu layout cleaner and more user-friendly so it's easy to order.
+>
+> Please update the existing project accordingly and use best practices for frontend and backend integration. Let me know if anything is unclear.
+
+---
+
+Let me know if you want me to refine this prompt further based on the code in your uploaded project! I can even help you generate parts of the updated code if you want.

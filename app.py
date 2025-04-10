@@ -81,8 +81,17 @@ with app.app_context():
         # Create room entries if they don't exist
         for room_type in room_types:
             for i in range(1, room_type.total_rooms + 1):
-                prefix = room_type.type[0]  # First letter of room type
-                room_num = f"{prefix}{i:03d}"  # Format: S001, D001, etc.
+                # Use different prefixes for each room type to avoid collisions
+                if room_type.type == "Single":
+                    prefix = "S"
+                elif room_type.type == "Double":
+                    prefix = "D"
+                elif room_type.type == "Suite":
+                    prefix = "ST"
+                else:
+                    prefix = room_type.type[0]  # Fallback
+                
+                room_num = f"{prefix}{i:03d}"  # Format: S001, D001, ST001, etc.
                 
                 # Check if room already exists
                 existing_room = Room.query.filter_by(room_number=room_num).first()

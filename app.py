@@ -175,6 +175,139 @@ with app.app_context():
     
     db.session.commit()
 
+### ---------------------2
+# app.py - Add these routes
+
+# Customer login required decorator
+def customer_login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'customer_id' not in session:
+            flash('Please log in to access this page', 'warning')
+            return redirect(url_for('customer_login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+@app.route('/signup', methods=['GET', 'POST'])
+def customer_signup():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        confirm_password = request.form.get('confirm_password')
+        name = request.form.get('name')
+        email = request.form.get('email')
+        phone = request.form.get('phone')
+        
+        # Server-side validation
+        errors = []
+        
+        if not username or len(username) < 4:
+            errors.append('Username must be at least 4 characters long')
+            
+        if not password or len(password) < 8:
+            errors.append('Password must be at least 8 characters long')
+            
+        if password != confirm_password:
+            errors.append('Passwords do not match')
+            
+        if not name or len(name) < 3:
+            errors.append('Name must be at least 3 characters long')
+            
+        if not email or '@' not in email:
+            errors.append('Please enter a valid email address')
+            
+        if not phone or not phone.isdigit() or len(phone) != 10:
+            errors.append('Please enter a valid 10-digit phone number')
+        
+        # Check if username already exists
+        existing_user = Customer.query.filter_by(username=username).first()
+        if existing_user:
+            errors.append('Username already exists. Please choose another one.')
+        
+        # Check if email already exists
+        existing_email = Customer.query.filter_by(email=email, is_registered=True).first()
+        if existing_email:
+            errors.append('Email already registered. Please use a different email or login.')
+        
+        # If there are validation errors, show them
+        if errors:
+            for error in errors:
+                flash(error, 'danger')
+            return render_template('customer_signup.html')
+        
+        # Generate a unique booking_id (for compatibility with existing model)
+        booking_id = generate_booking_id()
+        
+        # Create new customer
+        new_customer = Customer(
+            booking_id=booking_id,
+            name=name,
+            phone=phone,
+            email=email,
+            username=username,
+            room_type="None",  # placeholder values for required fields
+            check_in_date="2000-01-01",
+            check_out_date="2000-01-01",
+            total_bill=0,
+            is_registered=True
+        )
+        new_customer.set_password(password)
+        
+        db.session.add(new_customer)
+        db.session.commit()
+        
+        flash('Account created successfully! Please log in.', 'success')
+        return redirect(url_for('customer_login'))
+        
+    return render_template('customer_signup.html')
+
+@app.route('/login', methods=['GET', 'POST'])
+def customer_login():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        
+        customer = Customer.query.filter_by(username=username).first()
+        
+        if customer and customer.is_registered and customer.check_password(password):
+            session['customer_id'] = customer.id
+            session['customer_name'] = customer.name
+            
+            flash('Login successful!', 'success')
+            return redirect(url_for('customer_dashboard'))
+        else:
+            flash('Invalid username or password', 'danger')
+            
+    return render_template('customer_login.html')
+
+@app.route('/customer_dashboard')
+@customer_login_required
+def customer_dashboard():
+    customer_id = session.get('customer_id')
+    customer = Customer.query.get(customer_id)
+    
+    # Get bookings for this customer
+    bookings = Customer.query.filter_by(
+        email=customer.email, 
+        phone=customer.phone
+    ).all()
+    
+    # Get food orders for this customer
+    food_orders = FoodOrder.query.filter_by(customer_id=customer_id).all()
+    
+    return render_template(
+        'customer_dashboard.html', 
+        customer=customer, 
+        bookings=bookings, 
+        food_orders=food_orders
+    )
+
+@app.route('/customer_logout')
+def customer_logout():
+    session.pop('customer_id', None)
+    session.pop('customer_name', None)
+    flash('You have been logged out', 'info')
+    return redirect(url_for('home'))
 # Login required decorator
 def login_required(f):
     @wraps(f)

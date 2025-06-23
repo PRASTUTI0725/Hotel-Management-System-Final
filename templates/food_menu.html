@@ -208,9 +208,7 @@
                             <div class="card menu-item">
                                 {% if cuisine == "North Indian" or cuisine == "South Indian" %}
                                 <div class="position-relative">
-                                    <img src="https://source.unsplash.com/300x150/?{{ item.name|urlencode }},food" 
-                                         class="card-img-top food-image" 
-                                         alt="{{ item.name }}">
+                                    
                                     <div class="price-tag">₹{{ item.price }}</div>
                                 </div>
                                 {% endif %}

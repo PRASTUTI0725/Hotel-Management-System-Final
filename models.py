@@ -29,7 +29,25 @@ class Customer(db.Model):
     total_bill = db.Column(db.Float, nullable=False)
     transaction_id = db.Column(db.String(32), nullable=True)
     payment_date = db.Column(db.DateTime, nullable=True)
+    ## ------- edit 
+    id = db.Column(db.Integer, primary_key=True)
+    booking_id = db.Column(db.String(10), unique=True, nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    phone = db.Column(db.String(20), nullable=False, index=True)
+    email = db.Column(db.String(100), nullable=True)
+    # New fields for authentication
+    username = db.Column(db.String(64), unique=True, nullable=True)
+    password_hash = db.Column(db.String(256), nullable=True)
+    is_registered = db.Column(db.Boolean, default=False)
     
+    # ... existing fields ...
+    
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+        
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
     # Relationship with food orders
     food_orders = db.relationship('FoodOrder', backref='customer', lazy=True, cascade="all, delete-orphan")
     
